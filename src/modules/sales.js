@@ -64,7 +64,7 @@ const SalesModule = {
         if (btnCobrar) {
             const nuevoBtn = btnCobrar.cloneNode(true);
             btnCobrar.parentNode.replaceChild(nuevoBtn, btnCobrar);
-            nuevoBtn.addEventListener('click', () => this.finalizarVenta());
+            nuevoBtn.addEventListener('click', async () => await this.finalizarVenta());
         }
 
         // Manejador global de teclado para F10 y redirección al escáner (evita duplicados)
@@ -75,7 +75,7 @@ const SalesModule = {
             // F10: Finalizar y cobrar
             if (e.key === 'F10') {
                 e.preventDefault();
-                this.finalizarVenta();
+                this.finalizarVenta(); // Llamada fire and forget (puede ser asíncrona)
                 return;
             }
 
@@ -116,7 +116,7 @@ const SalesModule = {
         if (btnConfirmarVR) {
             const nuevoBtn = btnConfirmarVR.cloneNode(true);
             btnConfirmarVR.parentNode.replaceChild(nuevoBtn, btnConfirmarVR);
-            nuevoBtn.addEventListener('click', () => this.confirmarVentaRapida());
+            nuevoBtn.addEventListener('click', async () => await this.confirmarVentaRapida());
         }
 
         // Botón Exportar Ventas de Caja
@@ -368,7 +368,7 @@ const SalesModule = {
     /**
      * Finaliza la venta del carrito descontando stock (FEFO) y registrando en caja
      */
-    finalizarVenta: function () {
+    finalizarVenta: async function () {
         if (carrito.length === 0) {
             UI.showToast("El carrito de compras está vacío", true);
             return;
@@ -388,15 +388,17 @@ const SalesModule = {
         }
 
         // Registrar descuento de inventario con FEFO
+        const productosActualizados = [];
         carrito.forEach(item => {
             const p = productos.find(prod => prod.codigo === item.codigo);
             if (p) {
                 // Capturar precioCosto actual del producto
                 item.precioCosto = p.precioCosto || 0;
                 this.descontarStockFEFO(p, item.cantidad);
+                productosActualizados.push(p);
             }
         });
-        DB.set('productos', productos);
+        await DB.upsertProducts(productosActualizados);
 
         // Crear registro de venta
         const totalVenta = carrito.reduce((sum, item) => sum + item.subtotal, 0);
@@ -416,10 +418,11 @@ const SalesModule = {
             }))
         };
 
-        ventas.push(nuevaVenta);
-        DB.set('ventas', ventas);
+        const success = await DB.insert('ventas', nuevaVenta);
 
-        UI.showToast(`Venta por ${UI.formatCurrency(totalVenta)} registrada exitosamente`);
+        if (success) {
+            UI.showToast(`Venta por ${UI.formatCurrency(totalVenta)} registrada exitosamente`);
+        }
         
         // Generar ticket visual
         this.renderTicket(nuevaVenta);
@@ -755,7 +758,7 @@ const SalesModule = {
     /**
      * Confirma y concreta la venta rápida express con FEFO y tracking de costos
      */
-    confirmarVentaRapida: function () {
+    confirmarVentaRapida: async function () {
         if (!ventaRapidaProducto) return;
 
         const productos = DB.get('productos');
@@ -771,7 +774,7 @@ const SalesModule = {
 
         // Descontar existencias con FEFO
         this.descontarStockFEFO(p, ventaRapidaCantidad);
-        DB.set('productos', productos);
+        await DB.update('productos', 'codigo', p.codigo, p);
 
         // Registrar venta con precioCosto
         const totalVenta = ventaRapidaCantidad * ventaRapidaProducto.precio;
@@ -791,10 +794,11 @@ const SalesModule = {
             }]
         };
 
-        ventas.push(nuevaVenta);
-        DB.set('ventas', ventas);
+        const success = await DB.insert('ventas', nuevaVenta);
 
-        UI.showToast(`Venta express registrada exitosamente`);
+        if (success) {
+            UI.showToast(`Venta express registrada exitosamente`);
+        }
         UI.closeModal('modal-venta-rapida');
         
         // Abrir ticket de venta

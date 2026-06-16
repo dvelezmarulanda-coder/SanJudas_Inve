@@ -38,7 +38,7 @@ const ProvidersModule = {
         if (btnGuardar) {
             const nuevoBtn = btnGuardar.cloneNode(true);
             btnGuardar.parentNode.replaceChild(nuevoBtn, btnGuardar);
-            nuevoBtn.addEventListener('click', () => this.guardar());
+            nuevoBtn.addEventListener('click', async () => await this.guardar());
         }
     },
 
@@ -113,9 +113,9 @@ const ProvidersModule = {
 
         // Botones Eliminar
         document.querySelectorAll('#tabla-proveedores .btn-red').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-id');
-                this.eliminar(id);
+                await this.eliminar(id);
             });
         });
     },
@@ -123,7 +123,7 @@ const ProvidersModule = {
     /**
      * Guarda o actualiza un proveedor en localStorage
      */
-    guardar: function () {
+    guardar: async function () {
         const proveedores = DB.get('proveedores');
         const editId = document.getElementById('prov-edit-id').value;
         const nombre = document.getElementById('prov-nombre').value.trim();
@@ -155,15 +155,13 @@ const ProvidersModule = {
             // Editar proveedor
             const idx = proveedores.findIndex(p => p.id === parseInt(editId));
             if (idx !== -1) {
-                proveedores[idx] = nuevoProveedor;
-                DB.set('proveedores', proveedores);
-                UI.showToast('Proveedor actualizado exitosamente');
+                const success = await DB.update('proveedores', 'id', parseInt(editId), nuevoProveedor);
+                if (success) UI.showToast('Proveedor actualizado exitosamente');
             }
         } else {
             // Crear proveedor
-            proveedores.push(nuevoProveedor);
-            DB.set('proveedores', proveedores);
-            UI.showToast('Proveedor registrado correctamente en el directorio');
+            const success = await DB.insert('proveedores', nuevoProveedor);
+            if (success) UI.showToast('Proveedor registrado correctamente en el directorio');
         }
 
         UI.closeModal('modal-proveedor');
@@ -200,15 +198,16 @@ const ProvidersModule = {
      * Elimina un proveedor del directorio previa confirmación
      * @param {string} id ID del proveedor
      */
-    eliminar: function (id) {
+    eliminar: async function (id) {
         const proveedores = DB.get('proveedores');
         const p = proveedores.find(prov => prov.id === parseInt(id));
         if (!p) return;
 
         if (confirm(`¿Está completamente seguro de eliminar el proveedor "${p.nombre}"? Esto no eliminará los productos asociados en catálogo, pero quedarán sin proveedor asignado.`)) {
-            const nuevosProveedores = proveedores.filter(prov => prov.id !== parseInt(id));
-            DB.set('proveedores', nuevosProveedores);
-            UI.showToast('El proveedor fue eliminado del directorio');
+            const success = await DB.delete('proveedores', 'id', parseInt(id));
+            if (success) {
+                UI.showToast('El proveedor fue eliminado del directorio');
+            }
             this.render();
 
             // Sincronizar selectores en productos y dashboard

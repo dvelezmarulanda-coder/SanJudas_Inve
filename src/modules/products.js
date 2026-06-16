@@ -70,7 +70,7 @@ const ProductsModule = {
         if (btnGuardarRestock) {
             const nuevoBtn = btnGuardarRestock.cloneNode(true);
             btnGuardarRestock.parentNode.replaceChild(nuevoBtn, btnGuardarRestock);
-            nuevoBtn.addEventListener('click', () => this.guardarRestock());
+            nuevoBtn.addEventListener('click', async () => await this.guardarRestock());
         }
 
         // Botón guardar producto
@@ -79,7 +79,7 @@ const ProductsModule = {
             // Elimina listeners antiguos para evitar duplicados
             const nuevoBtn = btnGuardar.cloneNode(true);
             btnGuardar.parentNode.replaceChild(nuevoBtn, btnGuardar);
-            nuevoBtn.addEventListener('click', () => this.guardar());
+            nuevoBtn.addEventListener('click', async () => await this.guardar());
         }
 
         // Botón exportar CSV
@@ -197,9 +197,9 @@ const ProductsModule = {
 
         // Botones Eliminar
         document.querySelectorAll('#tabla-productos .btn-red').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const code = btn.getAttribute('data-code');
-                this.eliminar(code);
+                await this.eliminar(code);
             });
         });
     },
@@ -250,7 +250,7 @@ const ProductsModule = {
     /**
      * Guarda o actualiza un producto en la base de datos
      */
-    guardar: function () {
+    guardar: async function () {
         const productos = DB.get('productos');
         const codigo = document.getElementById('prod-codigo').value.trim();
         const nombre = document.getElementById('prod-nombre').value.trim();
@@ -304,9 +304,10 @@ const ProductsModule = {
                 }
 
                 this.recalcularDesdeLotes(existente);
-                productos[idx] = existente;
-                DB.set('productos', productos);
-                UI.showToast('Producto actualizado correctamente');
+                const success = await DB.update('productos', 'codigo', existente.codigo, existente);
+                if (success) {
+                    UI.showToast('Producto actualizado correctamente');
+                }
             }
         } else {
             // Operación de Registro Nuevo
@@ -331,9 +332,10 @@ const ProductsModule = {
                 lotes: [{ vencimiento: vencimiento || null, stock: stock }]
             };
 
-            productos.push(nuevoProducto);
-            DB.set('productos', productos);
-            UI.showToast('Producto registrado exitosamente');
+            const success = await DB.insert('productos', nuevoProducto);
+            if (success) {
+                UI.showToast('Producto registrado exitosamente');
+            }
         }
 
         UI.closeModal('modal-producto');
@@ -379,15 +381,16 @@ const ProductsModule = {
      * Elimina un producto del catálogo previa confirmación
      * @param {string} codigo Código del producto
      */
-    eliminar: function (codigo) {
+    eliminar: async function (codigo) {
         const productos = DB.get('productos');
         const p = productos.find(prod => prod.codigo === codigo);
         if (!p) return;
 
         if (confirm(`¿Está seguro de que desea eliminar el producto "${p.nombre}" de forma permanente del catálogo?`)) {
-            const nuevosProductos = productos.filter(prod => prod.codigo !== codigo);
-            DB.set('productos', nuevosProductos);
-            UI.showToast('El producto fue eliminado del catálogo');
+            const success = await DB.delete('productos', 'codigo', codigo);
+            if (success) {
+                UI.showToast('El producto fue eliminado del catálogo');
+            }
             this.render();
             
             // Sincronizar otros módulos
@@ -516,7 +519,7 @@ const ProductsModule = {
     /**
      * Guarda el abastecimiento rápido creando/fusionando lotes por fecha de vencimiento
      */
-    guardarRestock: function () {
+    guardarRestock: async function () {
         const codigo = document.getElementById('restock-codigo').value.trim();
         const vencimiento = document.getElementById('restock-vencimiento').value;
         const cantidad = parseInt(document.getElementById('restock-cantidad').value) || 0;
@@ -567,10 +570,11 @@ const ProductsModule = {
         // Recalcular campos raíz
         this.recalcularDesdeLotes(p);
 
-        productos[idx] = p;
-        DB.set('productos', productos);
+        const success = await DB.update('productos', 'codigo', p.codigo, p);
 
-        UI.showToast(`Se surtieron ${cantidad} unidades de "${p.nombre}" (Stock anterior: ${stockAnterior} → Nuevo: ${p.stock})`);
+        if (success) {
+            UI.showToast(`Se surtieron ${cantidad} unidades de "${p.nombre}" (Stock anterior: ${stockAnterior} → Nuevo: ${p.stock})`);
+        }
         UI.closeModal('modal-producto-existente');
         
         // Re-renderizar catálogo de productos

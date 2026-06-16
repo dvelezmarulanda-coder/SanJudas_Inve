@@ -1,118 +1,166 @@
-/* Capa de Base de Datos y Persistencia Local (LocalStorage) */
+/* Capa de Base de Datos Integrada con Supabase */
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = 'https://ubfpblbdxkwvghimzhrh.supabase.co';
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViZnBibGJkeGt3dmdoaW16aHJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2MjgxMDksImV4cCI6MjA5NzIwNDEwOX0.8n3whyxcG60V8ciEUElJxhsIRZpCi-sF0FyvH4NgQ-4';
+
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+// Caché en memoria para mantener lecturas síncronas en la UI (rendimiento extremo)
+const cache = {
+    proveedores: [],
+    productos: [],
+    ventas: [],
+    gastos: []
+};
 
 const DB = {
-    /**
-     * Obtiene los datos correspondientes a una clave desde localStorage
-     * @param {string} key Clave de almacenamiento
-     * @returns {Array} Listado de objetos o arreglo vacío en caso de error o inexistencia
-     */
-    get: function (key) {
-        try {
-            const data = localStorage.getItem(key);
-            if (!data) return [];
-            const parsed = JSON.parse(data);
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            console.error(`Error leyendo datos de la clave "${key}":`, e);
-            return [];
-        }
-    },
+    supabase,
 
     /**
-     * Almacena datos correspondientes a una clave en localStorage
-     * @param {string} key Clave de almacenamiento
-     * @param {any} data Datos a almacenar
-     * @returns {boolean} true si se guardó con éxito, false de lo contrario
+     * Obtiene los datos de la base de datos Supabase y llena el caché inicial
      */
-    set: function (key, data) {
+    init: async function () {
         try {
-            localStorage.setItem(key, JSON.stringify(data));
+            const [provRes, prodRes, venRes, gasRes] = await Promise.all([
+                supabase.from('proveedores').select('*'),
+                supabase.from('productos').select('*'),
+                supabase.from('ventas').select('*'),
+                supabase.from('gastos').select('*')
+            ]);
+
+            if (provRes.data) cache.proveedores = provRes.data;
+            if (prodRes.data) cache.productos = prodRes.data;
+            if (venRes.data) cache.ventas = venRes.data;
+            if (gasRes.data) cache.gastos = gasRes.data;
+
             return true;
-        } catch (e) {
-            console.error(`Error guardando datos para la clave "${key}":`, e);
+        } catch (error) {
+            console.error('Error inicializando Supabase:', error);
             return false;
         }
     },
 
     /**
-     * Busca un producto por su código de barras, soportando discrepancias de ceros a la izquierda (UPC-A vs EAN-13)
-     * @param {string} codigo Código de barras buscado
-     * @returns {object|null} El producto encontrado o null
+     * Obtiene los datos del caché local de manera síncrona
+     */
+    get: function (key) {
+        return cache[key] || [];
+    },
+
+    /**
+     * Función antigua para compatibilidad: No usar en nuevas operaciones,
+     * reemplazada por insert, update y delete.
+     */
+    set: function(key, data) {
+        cache[key] = data;
+        // Solo para funciones antiguas como backup, re-escribe toda la tabla (peligroso)
+    },
+
+    /**
+     * Inserta un nuevo registro en Supabase y actualiza el caché
+     */
+    insert: async function(table, data) {
+        // Actualización optimista del caché
+        if (cache[table]) cache[table].push(data);
+        
+        const { error } = await supabase.from(table).insert([data]);
+        if (error) {
+            console.error(`Error insertando en ${table}:`, error);
+            return false;
+        }
+        return true;
+    },
+
+    /**
+     * Actualiza un registro existente en Supabase y en el caché
+     */
+    update: async function(table, idColumn, idValue, data) {
+        // Actualización optimista del caché
+        if (cache[table]) {
+            const idx = cache[table].findIndex(item => item[idColumn] === idValue);
+            if (idx !== -1) {
+                cache[table][idx] = { ...cache[table][idx], ...data };
+            }
+        }
+
+        const { error } = await supabase.from(table).update(data).eq(idColumn, idValue);
+        if (error) {
+            console.error(`Error actualizando ${table}:`, error);
+            return false;
+        }
+        return true;
+    },
+
+    /**
+     * Elimina un registro de Supabase y del caché
+     */
+    delete: async function(table, idColumn, idValue) {
+        // Actualización optimista
+        if (cache[table]) {
+            cache[table] = cache[table].filter(item => item[idColumn] !== idValue);
+        }
+
+        const { error } = await supabase.from(table).delete().eq(idColumn, idValue);
+        if (error) {
+            console.error(`Error eliminando en ${table}:`, error);
+            return false;
+        }
+        return true;
+    },
+
+    /**
+     * Actualiza varios productos al mismo tiempo (ej. después de una venta)
+     */
+    upsertProducts: async function(productosArray) {
+        // Caché ya fue actualizado por la lógica local, solo enviamos a Supabase
+        const { error } = await supabase.from('productos').upsert(productosArray);
+        if (error) {
+            console.error("Error upserting products:", error);
+            return false;
+        }
+        return true;
+    },
+
+    /**
+     * Funciones de Búsqueda Síncronas (mantienen lógica anterior)
      */
     findProductoByCodigo: function (codigo) {
         if (!codigo) return null;
         const productos = this.get('productos');
         
-        // 1. Intento exacto
         let p = productos.find(prod => prod.codigo === codigo);
         if (p) return p;
 
-        // 2. Si tiene un '0' al inicio, buscar sin el '0'
         if (codigo.startsWith('0')) {
             const sinCero = codigo.substring(1);
             p = productos.find(prod => prod.codigo === sinCero);
             if (p) return p;
         } else {
-            // 3. Intentar buscando agregando un '0' al inicio (conversión UPC-A a EAN-13)
             const conCero = '0' + codigo;
             p = productos.find(prod => prod.codigo === conCero);
             if (p) return p;
         }
-
         return null;
     },
 
-    /**
-     * Busca el índice de un producto por su código de barras
-     * @param {string} codigo Código de barras buscado
-     * @returns {number} El índice en la lista de productos o -1
-     */
     findProductoIndexByCodigo: function (codigo) {
         if (!codigo) return -1;
         const productos = this.get('productos');
         
-        // 1. Intento exacto
         let idx = productos.findIndex(prod => prod.codigo === codigo);
         if (idx !== -1) return idx;
 
-        // 2. Si tiene un '0' al inicio, buscar sin el '0'
         if (codigo.startsWith('0')) {
             const sinCero = codigo.substring(1);
             idx = productos.findIndex(prod => prod.codigo === sinCero);
             if (idx !== -1) return idx;
         } else {
-            // 3. Intentar buscando con un '0' al inicio
             const conCero = '0' + codigo;
             idx = productos.findIndex(prod => prod.codigo === conCero);
             if (idx !== -1) return idx;
         }
-
         return -1;
-    },
-
-    /**
-     * Inicializa los datos semilla en el sistema en caso de estar vacío
-     */
-    initSeedData: function () {
-        // Reset del sistema por única vez para iniciar desde cero en producción
-        if (!localStorage.getItem('system_reset_v1.8')) {
-            localStorage.clear();
-            localStorage.setItem('system_reset_v1.8', 'true');
-        }
-
-        // Inicializar arreglos vacíos si no existen
-        if (!localStorage.getItem('proveedores')) {
-            this.set('proveedores', []);
-        }
-        if (!localStorage.getItem('productos')) {
-            this.set('productos', []);
-        }
-        if (!localStorage.getItem('ventas')) {
-            this.set('ventas', []);
-        }
-        if (!localStorage.getItem('gastos')) {
-            this.set('gastos', []);
-        }
     }
 };
 

@@ -65,7 +65,7 @@ const DashboardModule = {
         if (btnGuardarGasto) {
             const nuevoBtn = btnGuardarGasto.cloneNode(true);
             btnGuardarGasto.parentNode.replaceChild(nuevoBtn, btnGuardarGasto);
-            nuevoBtn.addEventListener('click', () => this.guardarGasto());
+            nuevoBtn.addEventListener('click', async () => await this.guardarGasto());
         }
     },
 
@@ -110,43 +110,8 @@ const DashboardModule = {
      * Lee un archivo .json y restaura las colecciones del LocalStorage tras confirmación
      */
     importarBackup: function (e) {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            try {
-                const backup = JSON.parse(event.target.result);
-
-                // Validación de estructura requerida
-                if (!backup.productos || !backup.proveedores || !backup.ventas) {
-                    UI.showToast("El archivo de copia de seguridad no tiene la estructura requerida", true);
-                    return;
-                }
-
-                const msg = `¡ATENCIÓN! ¿Está completamente seguro de restaurar esta copia de seguridad?\n\n` +
-                            `Esto sobrescribirá por completo todos tus productos, inventario, proveedores y ventas actuales.\n\n` +
-                            `Esta acción no se puede deshacer. Presiona Aceptar para continuar.`;
-
-                if (confirm(msg)) {
-                    // Guardar colecciones en LocalStorage
-                    DB.set('productos', backup.productos);
-                    DB.set('proveedores', backup.proveedores);
-                    DB.set('ventas', backup.ventas);
-
-                    UI.showToast("Copia de seguridad restaurada exitosamente. Recargando...");
-
-                    // Recargar la aplicación para que todos los módulos reflejen el nuevo estado
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1500);
-                }
-            } catch (err) {
-                console.error("Error al importar copia de seguridad:", err);
-                UI.showToast("El archivo cargado no es un JSON válido o está corrupto", true);
-            }
-        };
-        reader.readAsText(file);
+        UI.showToast("La restauración desde archivo está deshabilitada en el modo en la nube (Supabase).", true);
+        e.target.value = ''; // Reset input
     },
 
     /**
@@ -377,7 +342,7 @@ const DashboardModule = {
         // Vincular los eventos de eliminar
         tbody.querySelectorAll('.btn-eliminar-gasto').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                const id = parseInt(btn.getAttribute('data-id'));
+                const id = btn.getAttribute('data-id');
                 this.eliminarGasto(id);
             });
         });
@@ -386,7 +351,7 @@ const DashboardModule = {
     /**
      * Guarda el nuevo gasto tras validar sus campos
      */
-    guardarGasto: function () {
+    guardarGasto: async function () {
         const conceptoEl = document.getElementById('gasto-concepto');
         const categoriaEl = document.getElementById('gasto-categoria');
         const montoEl = document.getElementById('gasto-monto');
@@ -416,7 +381,7 @@ const DashboardModule = {
         const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
 
         const nuevoGasto = {
-            id: Date.now(),
+            id: `G-${Date.now()}`,
             fecha,
             hora,
             concepto,
@@ -425,21 +390,20 @@ const DashboardModule = {
             metodo
         };
 
-        const gastos = DB.get('gastos');
-        gastos.push(nuevoGasto);
-        DB.set('gastos', gastos);
+        const success = await DB.insert('gastos', nuevoGasto);
 
-        UI.closeModal('modal-gasto');
-        UI.showToast("Gasto registrado exitosamente");
-
-        this.init(); // Refrescar el Dashboard para recalcular KPIs
+        if (success) {
+            UI.closeModal('modal-gasto');
+            UI.showToast("Gasto registrado exitosamente");
+            this.init(); // Refrescar el Dashboard para recalcular KPIs
+        }
     },
 
     /**
      * Elimina un registro de gasto tras confirmación de seguridad
-     * @param {number} id ID del gasto
+     * @param {string} id ID del gasto
      */
-    eliminarGasto: function (id) {
+    eliminarGasto: async function (id) {
         const gastos = DB.get('gastos');
         const gasto = gastos.find(g => g.id === id);
         if (!gasto) return;
@@ -448,10 +412,11 @@ const DashboardModule = {
                     `Esta acción recalculará los KPI de caja de forma inmediata.`;
 
         if (confirm(msg)) {
-            const nuevosGastos = gastos.filter(g => g.id !== id);
-            DB.set('gastos', nuevosGastos);
-            UI.showToast("Registro de gasto eliminado exitosamente");
-            this.init(); // Refrescar todo el dashboard
+            const success = await DB.delete('gastos', 'id', id);
+            if (success) {
+                UI.showToast("Registro de gasto eliminado exitosamente");
+                this.init(); // Refrescar todo el dashboard
+            }
         }
     },
 

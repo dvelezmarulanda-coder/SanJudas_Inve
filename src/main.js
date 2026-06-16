@@ -8,12 +8,12 @@ import ProvidersModule from './modules/providers.js';
 import InventoryModule from './modules/inventory.js';
 import SalesModule from './modules/sales.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     // Inicializar clase de tab por defecto
     document.body.classList.add('tab-dashboard-active');
 
-    // 1. Inicialización de datos semilla si es primera ejecución
-    DB.initSeedData();
+    // 1. Inicialización de datos desde Supabase
+    await DB.init();
 
     // 2. Render de fecha de hoy con estilo elegante en español
     inicializarFechas();
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DashboardModule.init();
 
     // 8. Mensaje de bienvenida profesional
-    UI.showToast("Sistema de Gestión San Judas cargado correctamente");
+    UI.showToast("Sistema de Gestión San Judas conectado a la nube");
 });
 
 /**
