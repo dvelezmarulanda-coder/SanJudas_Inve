@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda Naturista - San Judas</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Estilos del Sistema -->
+    <link rel="stylesheet" href="/src/styles/variables.css">
+    <link rel="stylesheet" href="/src/styles/layout.css">
+    <link rel="stylesheet" href="/src/styles/components.css">
+    <link rel="stylesheet" href="/src/styles/pages.css">
+    
+    <!-- Soporte PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body style="background-color: #e2e8f0 !important;">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo-container" id="logo-svg">
+                <!-- Icono inyectado por JS -->
+            </div>
+            <h1>Sistema San Judas</h1>
+            <p id="fecha-hoy"></p>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="sidebar-btn active" id="btn-dashboard" data-tab="dashboard">
+                <span class="icon" data-icon="dashboard"></span>
+                <span>Inicio</span>
+            </button>
+            <button class="sidebar-btn" id="btn-productos" data-tab="productos">
+                <span class="icon" data-icon="products"></span>
+                <span>Productos</span>
+            </button>
+            <button class="sidebar-btn" id="btn-proveedores" data-tab="proveedores">
+                <span class="icon" data-icon="providers"></span>
+                <span>Proveedores</span>
+            </button>
+            <button class="sidebar-btn" id="btn-inventario" data-tab="inventario">
+                <span class="icon" data-icon="inventory"></span>
+                <span>Inventario</span>
+            </button>
+            <button class="sidebar-btn" id="btn-ventas" data-tab="ventas">
+                <span class="icon" data-icon="sales"></span>
+                <span>Ventas Diarias</span>
+            </button>
+        </nav>
+        <div class="sidebar-footer">SAN JUDAS v1.5 Pro</div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h2 id="titulo-seccion">Dashboard</h2>
+            </div>
+            <div class="top-bar-right">
+                <div class="stock-alert-badge" id="global-stock-alert" style="display: none;">
+                    <span class="icon" data-icon="alert"></span>
+                    <span id="stock-alert-text">0 Alertas de stock</span>
+                </div>
+                <span class="fecha" id="fecha-bar"></span>
+            </div>
+        </header>
+
+        <main class="container">
+
+            <!-- DASHBOARD (NUEVO) -->
+            <section id="sec-dashboard" class="section active">
+                <div class="header-actions">
+                    <div>
+                        <h2 class="page-title">Resumen de Operaciones</h2>
+                        <p class="page-subtitle">Indicadores clave de tu negocio para el día de hoy.</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-orange" id="btn-nuevo-gasto" title="Registrar Gasto del Negocio">
+                            <span class="icon" data-icon="plus"></span> Registrar Gasto
+                        </button>
+                        <button class="btn btn-gray" id="btn-backup-export" title="Descargar Copia de Seguridad">
+                            <span class="icon" data-icon="export"></span> Respaldar Datos
+                        </button>
+                        <button class="btn btn-blue" id="btn-backup-import" title="Subir Copia de Seguridad">
+                            <span class="icon" data-icon="import"></span> Restaurar Copia
+                        </button>
+                        <input type="file" id="input-backup-file" accept=".json" style="display: none;">
+                    </div>
+                </div>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon color-green" data-icon="sales-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Ventas de Hoy</h3>
+                            <p class="kpi-value" id="kpi-ventas-hoy">$0.00</p>
+                            <span class="kpi-label" id="kpi-transacciones-hoy">0 transacciones</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid hsl(25, 95%, 53%);">
+                        <div class="kpi-icon color-orange" data-icon="providers-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Inversión de Hoy</h3>
+                            <p class="kpi-value" id="kpi-inversion-hoy" style="color: hsl(25, 95%, 45%);">$0.00</p>
+                            <span class="kpi-label">Costo de productos vendidos</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid var(--danger-light);">
+                        <div class="kpi-icon color-red" data-icon="cash"></div>
+                        <div class="kpi-info">
+                            <h3>Gastos de Hoy</h3>
+                            <p class="kpi-value text-red" id="kpi-gastos-hoy">$0.00</p>
+                            <span class="kpi-label" id="kpi-cant-gastos-hoy">0 egresos</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" style="border-left: 3px solid hsl(152, 69%, 40%);">
+                        <div class="kpi-icon color-green" data-icon="sales-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Ganancia Neta Hoy</h3>
+                            <p class="kpi-value" id="kpi-ganancia-hoy" style="color: hsl(152, 69%, 35%);">$0.00</p>
+                            <span class="kpi-label" id="kpi-margen-hoy">Margen: 0%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon color-blue" data-icon="products-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Productos Activos</h3>
+                            <p class="kpi-value" id="kpi-total-productos">0</p>
+                            <span class="kpi-label">Registrados en catálogo</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-alertas-stock-card">
+                        <div class="kpi-icon color-red" data-icon="alert-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Stock Crítico</h3>
+                            <p class="kpi-value text-red" id="kpi-stock-bajo">0</p>
+                            <span class="kpi-label">Productos con stock bajo</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon color-orange" data-icon="providers-kpi"></div>
+                        <div class="kpi-info">
+                            <h3>Proveedores</h3>
+                            <p class="kpi-value" id="kpi-total-proveedores">0</p>
+                            <span class="kpi-label">Contactos comerciales</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-details">
+                    <div class="detail-card main-detail">
+                        <h3>Actividad Reciente</h3>
+                        <div class="recent-sales-container">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Hora</th>
+                                        <th>Total</th>
+                                        <th>Método</th>
+                                        <th>Productos</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-sales">
+                                    <!-- Dinámico -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="detail-card side-detail">
+                        <h3>Alertas de Inventario</h3>
+                        <div class="low-stock-list" id="dashboard-low-stock-list">
+                            <!-- Dinámico -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card" style="margin-top: 24px;">
+                    <h3>Gastos Recientes de Hoy</h3>
+                    <div class="recent-sales-container" style="max-height: 250px;">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Concepto</th>
+                                    <th>Categoría</th>
+                                    <th>Método</th>
+                                    <th style="text-align: right;">Monto</th>
+                                    <th style="text-align: right; width: 60px;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-recent-expenses">
+                                <!-- Dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gráficos de Analíticas y Reportes de Ventas -->
+                <div class="dashboard-analytics-grid" style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px;">
+                    <!-- Comparativa Mensual -->
+                    <div class="detail-card" style="display: flex; flex-direction: column;">
+                        <h3>Comparativa de Ventas Mensual</h3>
+                        <p style="font-size: 13.5px; color: var(--neutral-500); margin-bottom: 20px;">Ventas totales facturadas en el mes actual contra el mes anterior.</p>
+                        <div id="chart-mensual-container" style="flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 240px;">
+                            <!-- Inyectado dinámicamente por JS -->
+                        </div>
+                    </div>
+                    <!-- Productos Más Vendidos -->
+                    <div class="detail-card" style="display: flex; flex-direction: column;">
+                        <h3>Top 5 Productos Más Vendidos</h3>
+                        <p style="font-size: 13.5px; color: var(--neutral-500); margin-bottom: 20px;">Los 5 productos con mayor número de unidades vendidas.</p>
+                        <div id="chart-productos-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 240px;">
+                            <!-- Inyectado dinámicamente por JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRODUCTOS -->
+            <section id="sec-productos" class="section">
+                <div class="header-actions">
+                    <div>
+                        <h2 class="page-title">Catálogo de Productos</h2>
+                        <p class="page-subtitle">Administra los productos de tu inventario, precios y laboratorios.</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-green" id="btn-producto-existente">
+                            <span class="icon" data-icon="plus"></span> Producto Existente
+                        </button>
+                        <button class="btn btn-blue" id="btn-nuevo-producto">
+                            <span class="icon" data-icon="plus"></span> Nuevo Producto
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-filter-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon" data-icon="search"></span>
+                        <input type="text" id="search-prod" placeholder="Buscar por nombre, código o laboratorio...">
+                    </div>
+                    <div class="filter-wrapper">
+                        <select id="filter-stock-status">
+                            <option value="todos">Todos los niveles de Stock</option>
+                            <option value="bajo">Stock bajo</option>
+                            <option value="ok">Stock suficiente</option>
+                        </select>
+                        <button class="btn btn-gray" id="btn-exportar-productos-csv" title="Exportar a CSV">
+                            <span class="icon" data-icon="export"></span> Exportar CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-container">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Laboratorio</th>
+                                <th>Stock</th>
+                                <th>Precio</th>
+                                <th style="text-align: right;">Información</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-productos">
+                            <!-- Dinámico -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PROVEEDORES -->
+            <section id="sec-proveedores" class="section">
+                <div class="header-actions">
+                    <div>
+                        <h2 class="page-title">Directorio de Proveedores</h2>
+                        <p class="page-subtitle">Contactos de laboratorios, números telefónicos y datos bancarios.</p>
+                    </div>
+                    <button class="btn btn-blue" id="btn-nuevo-proveedor">
+                        <span class="icon" data-icon="plus"></span> Nuevo Proveedor
+                    </button>
+                </div>
+
+                <div class="search-filter-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon" data-icon="search"></span>
+                        <input type="text" id="search-prov" placeholder="Buscar proveedor por nombre, laboratorio o correo...">
+                    </div>
+                </div>
+
+                <div class="card-container">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre Completo</th>
+                                <th>Teléfono</th>
+                                <th>Laboratorio</th>
+                                <th>Banco</th>
+                                <th>Número de Cuenta</th>
+                                <th>Correo Electrónico</th>
+                                <th style="text-align: right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-proveedores">
+                            <!-- Dinámico -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- INVENTARIO -->
+            <section id="sec-inventario" class="section">
+                <div class="inventory-header-wrapper">
+                    <div>
+                        <h2 class="page-title">Control de Stock y Ajustes</h2>
+                        <p class="page-subtitle">Aumenta o reduce existencias rápidamente por compras, mermas o devoluciones.</p>
+                    </div>
+                    <div class="inventory-filter">
+                        <div class="search-input-wrapper" style="margin-bottom: 0; min-width: 320px;">
+                            <span class="search-icon" data-icon="search"></span>
+                            <input type="text" id="search-inv" placeholder="Filtrar inventario por producto...">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-container">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre del Producto</th>
+                                <th>Fecha Vencimiento</th>
+                                <th>Fecha Ingreso</th>
+                                <th>Stock Actual</th>
+                                <th style="text-align: right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-inventario">
+                            <!-- Dinámico -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VENTAS / POS -->
+            <section id="sec-ventas" class="section">
+                <div class="pos-layout">
+                    <!-- Columna Izquierda: Escáner y Búsqueda -->
+                    <div class="pos-column pos-left-col">
+                        <div class="pos-box">
+                            <div class="pos-box-header">
+                                <span class="icon text-green" data-icon="scan"></span>
+                                <h3>Ingreso de Productos</h3>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="scan-input">Código de Barras (Escáner):</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="scan-input" placeholder="Ubica el cursor aquí y escanea..." autocomplete="off">
+                                    <span class="inner-icon" data-icon="barcode"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label for="search-venta">Escribe nombre del producto:</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="search-venta" placeholder="Buscar producto..." autocomplete="off">
+                                    <span class="inner-icon" data-icon="search"></span>
+                                </div>
+                                <div id="busqueda-resultado" class="dropdown-results"></div>
+                            </div>
+                        </div>
+
+                        <!-- Caja de Ventas de Hoy -->
+                        <div class="pos-box" style="margin-top: 12px; flex: 1;">
+                            <div class="pos-box-header" style="justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="icon text-orange" data-icon="history"></span>
+                                    <h3>Cierre de Caja Diario</h3>
+                                </div>
+                                <button class="btn-text btn-text-green" id="btn-exportar-ventas-csv">
+                                    <span class="icon" data-icon="export"></span> Exportar Caja
+                                </button>
+                            </div>
+                            
+                            <div class="sales-history-container">
+                                <table class="modern-table small-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Hora</th>
+                                            <th>Método</th>
+                                            <th style="text-align: right;">Total</th>
+                                            <th style="text-align: center;">Detalle</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-ventas-hoy">
+                                        <!-- Dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Columna Derecha: Carrito de Compras -->
+                    <div class="pos-column pos-right-col">
+                        <div class="pos-box cart-box">
+                            <div class="pos-box-header" style="justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="icon text-blue" data-icon="cart"></span>
+                                    <h3>Carrito de Ventas</h3>
+                                </div>
+                                <button class="btn-text btn-text-red" id="btn-vaciar-carrito" style="font-size: 13px;">
+                                    Vaciar
+                                </button>
+                            </div>
+                            
+                            <div class="cart-table-container">
+                                <table class="modern-table small-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th style="text-align: center; width: 90px;">Cant.</th>
+                                            <th style="text-align: right; width: 100px;">Subtotal</th>
+                                            <th style="text-align: center; width: 50px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-carrito">
+                                        <!-- Dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="total-display">
+                                <span class="total-label">Total a Cobrar</span>
+                                <span class="total-amount">$<span id="venta-total">0.00</span></span>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="metodo-pago">Método de Pago:</label>
+                                <select id="metodo-pago">
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta">Tarjeta de Débito/Crédito</option>
+                                    <option value="Transferencia">Transferencia Bancaria</option>
+                                </select>
+                            </div>
+                            
+                            <button class="btn btn-green btn-large" id="btn-cobrar-venta">
+                                <span class="icon" data-icon="cash"></span> Registrar y Cobrar (F10)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODALES DE LA APLICACIÓN ================= -->
+    
+    <!-- MODAL PRODUCTO -->
+    <div id="modal-producto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tit-modal-producto">Nuevo Producto</h2>
+                <button class="btn-close-modal" data-close="modal-producto">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="prod-edit-id">
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prod-codigo">Código de Barras *</label>
+                        <input type="text" id="prod-codigo" placeholder="Ej. 770123456789">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prod-nombre">Nombre de Producto *</label>
+                        <input type="text" id="prod-nombre" placeholder="Ej. Aloe Vera Orgánico">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prod-lab">Laboratorio</label>
+                        <input type="text" id="prod-lab" placeholder="Ej. Laboratorio Naturasol">
+                    </div>
+                </div>
+                <div class="input-row" style="background: linear-gradient(135deg, hsl(152, 60%, 96%), hsl(45, 80%, 96%)); padding: 12px; border-radius: var(--radius-md); border: 1px dashed hsl(152, 50%, 80%); margin-bottom: 4px;">
+                    <div class="input-group flex-1">
+                        <label for="prod-costo" style="font-weight: 700; color: hsl(25, 70%, 40%);">💰 Precio de Costo ($) *</label>
+                        <input type="number" id="prod-costo" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prod-ganancia" style="font-weight: 700; color: hsl(152, 60%, 30%);">📈 Ganancia (%)</label>
+                        <input type="number" id="prod-ganancia" step="0.01" min="0" placeholder="Ej. 40">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prod-precio" style="font-weight: 700; color: hsl(210, 60%, 40%);">🏷️ Precio de Venta ($) *</label>
+                        <input type="number" id="prod-precio" step="0.01" min="0" placeholder="Calculado">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prod-stock">Stock Inicial *</label>
+                        <input type="number" id="prod-stock" min="0" placeholder="0">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prod-stock-minimo">Stock Mínimo (Alerta) *</label>
+                        <input type="number" id="prod-stock-minimo" min="0" placeholder="5" value="5">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prod-vencimiento">Fecha de Vencimiento</label>
+                        <input type="date" id="prod-vencimiento">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prod-ingreso">Fecha de Ingreso</label>
+                        <input type="date" id="prod-ingreso">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1" style="margin-bottom: 0;">
+                        <label for="prod-info-extra">📝 Información Extra / Notas</label>
+                        <textarea id="prod-info-extra" placeholder="Ej. Uso recomendado, indicaciones especiales, observaciones..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 11px 14px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-producto">Cancelar</button>
+                <button class="btn btn-green" id="btn-guardar-producto">Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO EXISTENTE (RESTOCK RAPIDO) -->
+    <div id="modal-producto-existente" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Abastecer Producto Existente</h2>
+                <button class="btn-close-modal" data-close="modal-producto-existente">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="restock-codigo">Código de Barras (Escáner) *</label>
+                    <div class="input-with-icon">
+                        <input type="text" id="restock-codigo" placeholder="Ubica el cursor aquí y escanea..." autocomplete="off">
+                        <span class="inner-icon" data-icon="barcode"></span>
+                    </div>
+                </div>
+                
+                <!-- Info dinámico del producto encontrado -->
+                <div id="restock-producto-info" class="venta-rapida-info-box" style="display: none; margin-top: 10px; margin-bottom: 15px; background-color: var(--info-soft); border-color: hsl(var(--info-h), 50%, 80%);">
+                    <h3 id="restock-prod-nombre" style="color: var(--info-light); font-size: 16px;">-</h3>
+                    <p class="vr-sec-info">Stock actual: <strong id="restock-prod-stock">0</strong> uds</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="restock-vencimiento">Nueva Fecha de Vencimiento *</label>
+                    <input type="date" id="restock-vencimiento">
+                </div>
+                
+                <div class="input-group">
+                    <label for="restock-cantidad">Cantidad a Surtir *</label>
+                    <input type="number" id="restock-cantidad" min="1" placeholder="Ej. 12" style="font-size: 18px; font-weight: 700; text-align: center;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-producto-existente">Cancelar</button>
+                <button class="btn btn-green" id="btn-guardar-restock">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROVEEDOR -->
+    <div id="modal-proveedor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tit-modal-proveedor">Nuevo Proveedor</h2>
+                <button class="btn-close-modal" data-close="modal-proveedor">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="prov-edit-id">
+                <div class="input-group">
+                    <label for="prov-nombre">Nombre Completo o Empresa *</label>
+                    <input type="text" id="prov-nombre" placeholder="Ej. Distribuciones Médicas del Sur">
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prov-tel">Teléfono de Contacto</label>
+                        <input type="text" id="prov-tel" placeholder="Ej. 312 456 7890">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prov-lab">Laboratorio que Representa</label>
+                        <input type="text" id="prov-lab" placeholder="Ej. Funat / JGB / Solgar">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1">
+                        <label for="prov-banco">Banco</label>
+                        <input type="text" id="prov-banco" placeholder="Ej. Ahorros Bancolombia">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prov-cuenta">Número de Cuenta</label>
+                        <input type="text" id="prov-cuenta" placeholder="Ej. #123-456...">
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="prov-correo">Correo Electrónico</label>
+                        <input type="email" id="prov-correo" placeholder="correo@proveedor.com">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group flex-1" style="margin-bottom: 0;">
+                        <label for="prov-opcional">Información Opcional / Notas Especiales</label>
+                        <textarea id="prov-opcional" placeholder="Ej. Horario de atención, días de visita de vendedores, notas adicionales sobre despacho..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 11px 14px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-proveedor">Cancelar</button>
+                <button class="btn btn-green" id="btn-guardar-proveedor">Guardar Proveedor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AJUSTE INVENTARIO -->
+    <div id="modal-ajuste" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Ajustar Stock de Producto</h2>
+                <button class="btn-close-modal" data-close="modal-ajuste">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ajuste-cod">
+                <div class="ajuste-product-info">
+                    <p id="ajuste-nombre" class="ajuste-prod-title"></p>
+                    <div class="stock-current-badge">
+                        Stock Actual: <strong id="ajuste-stock-actual">0</strong> uds
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="ajuste-cant">Cantidad a Modificar *</label>
+                    <input type="number" id="ajuste-cant" placeholder="Ej. 10 o -5" style="font-size: 20px; font-weight: 700; text-align: center;">
+                    <p class="input-help">Ingresa números positivos para sumar al stock y negativos (-) para restar.</p>
+                </div>
+                <div class="input-group">
+                    <label for="ajuste-motivo">Motivo del Ajuste:</label>
+                    <select id="ajuste-motivo">
+                        <option value="Compra">Compra / Ingreso de Mercancía</option>
+                        <option value="Merma">Merma / Rotura / Daño</option>
+                        <option value="Devolucion">Devolución de Cliente</option>
+                        <option value="Inventario">Ajuste por Auditoría física</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-ajuste">Cancelar</button>
+                <button class="btn btn-green" id="btn-confirmar-ajuste">Confirmar Ajuste</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VENTA RAPIDA DESDE PRODUCTOS -->
+    <div id="modal-venta-rapida" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Venta Rápida Express</h2>
+                <button class="btn-close-modal" data-close="modal-venta-rapida">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="venta-rapida-info-box">
+                    <h3 id="vr-nombre">Aloe Vera Forte</h3>
+                    <p class="vr-sec-info">Código: <span id="vr-codigo">77012</span></p>
+                    <div class="vr-stats">
+                        <div class="vr-stat-item">
+                            <span>Precio Unitario</span>
+                            <strong>$<span id="vr-precio">0.00</span></strong>
+                        </div>
+                        <div class="vr-stat-item">
+                            <span>Stock Disp.</span>
+                            <span class="badge" id="vr-stock">0 uds</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quantity-selector-container">
+                    <label>Unidades a vender:</label>
+                    <div class="cantidad-control">
+                        <button class="btn-cant minus" id="btn-vr-minus">-</button>
+                        <span class="cantidad-num" id="vr-cantidad">1</span>
+                        <button class="btn-cant plus" id="btn-vr-plus">+</button>
+                    </div>
+                </div>
+
+                <div class="venta-subtotal-card">
+                    <span>Monto Total Cobrar:</span>
+                    <strong class="text-orange">$<span id="vr-subtotal">0.00</span></strong>
+                </div>
+
+                <div class="input-group" style="margin-top: 15px;">
+                    <label for="vr-metodo">Método de Pago:</label>
+                    <select id="vr-metodo">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-venta-rapida">Cancelar</button>
+                <button class="btn btn-orange" id="btn-confirmar-venta-rapida">Registrar Venta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE DE VENTA HISTÓRICA (NUEVO) -->
+    <div id="modal-detalle-venta" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Detalle de Transacción</h2>
+                <button class="btn-close-modal" data-close="modal-detalle-venta">&times;</button>
+            </div>
+            <div class="modal-body" id="detalle-venta-contenido">
+                <!-- Dinámico -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-detalle-venta">Cerrar</button>
+                <button class="btn btn-blue" id="btn-reimprimir-ticket-modal">
+                    <span class="icon" data-icon="print"></span> Reimprimir Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TICKET DE VENTA / RECIBO (PARA IMPRESIÓN PANTALLA) (NUEVO) -->
+    <div id="modal-ticket" class="modal">
+        <div class="modal-content modal-ticket-type">
+            <div class="modal-header hide-on-print">
+                <h2>Recibo Generado Correctamente</h2>
+                <button class="btn-close-modal" data-close="modal-ticket">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 15px 0;">
+                <div class="ticket-receipt" id="ticket-receipt-print">
+                    <div class="ticket-header">
+                        <h2>TIENDA NATURISTA</h2>
+                        <h1>SAN JUDAS</h1>
+                        <p>Nit: 12.345.678-9</p>
+                        <p>Calle 5 # 10 - 25, Local 2</p>
+                        <p>Tel: (602) 555-0199</p>
+                        <div class="double-line"></div>
+                    </div>
+                    <div class="ticket-info">
+                        <p><strong>Fecha:</strong> <span id="ticket-fecha">--/--/----</span></p>
+                        <p><strong>Hora:</strong> <span id="ticket-hora">--:--</span></p>
+                        <p><strong>Transacción:</strong> <span id="ticket-id">#00000</span></p>
+                        <p><strong>Cajero:</strong> Administrador</p>
+                        <p><strong>Pago:</strong> <span id="ticket-metodo">Efectivo</span></p>
+                        <div class="double-line"></div>
+                    </div>
+                    <div class="ticket-items">
+                        <table class="ticket-table">
+                            <thead>
+                                <tr>
+                                    <th>CANT. PRODUCTO</th>
+                                    <th style="text-align: right;">TOTAL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticket-items-body">
+                                <!-- Dinámico -->
+                            </tbody>
+                        </table>
+                        <div class="double-line"></div>
+                    </div>
+                    <div class="ticket-totals">
+                        <div class="ticket-total-row font-large">
+                            <span>TOTAL NETO:</span>
+                            <span id="ticket-total-neto">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <div class="double-line"></div>
+                        <p class="font-bold">¡GRACIAS POR TU COMPRA!</p>
+                        <p>Productos 100% Orgánicos y Naturales</p>
+                        <p>Consérvese en un lugar fresco y seco</p>
+                        <div class="barcode-sim">
+                            ||||||||||||||||||||||||||||||||||||
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer hide-on-print">
+                <button class="btn btn-gray" data-close="modal-ticket">Cerrar Ventana</button>
+                <button class="btn btn-green" id="btn-imprimir-ticket">
+                    <span class="icon" data-icon="print"></span> Imprimir Recibo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO DE GASTO (NUEVO) -->
+    <div id="modal-gasto" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Registrar Gasto del Negocio</h2>
+                <button class="btn-close-modal" data-close="modal-gasto">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="gasto-concepto">Concepto o Descripción *</label>
+                    <input type="text" id="gasto-concepto" placeholder="Ej. Pago de factura de energía" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="gasto-categoria">Categoría del Gasto *</label>
+                    <select id="gasto-categoria">
+                        <option value="Servicios Públicos">🔌 Servicios Públicos (Luz, agua, internet)</option>
+                        <option value="Arriendo / Alquiler">🏢 Arriendo / Alquiler</option>
+                        <option value="Suministros y Papelería">📦 Suministros y Papelería</option>
+                        <option value="Pago a Proveedores">🤝 Pago a Proveedores</option>
+                        <option value="Transportes / Fletes">🚌 Transportes / Fletes</option>
+                        <option value="Personal / Nómina">👥 Personal / Nómina</option>
+                        <option value="Otros Gastos" selected>🌀 Otros Gastos</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="gasto-monto" style="font-weight: 700; color: var(--danger-light);">💰 Monto del Gasto ($) *</label>
+                    <input type="number" id="gasto-monto" min="1" step="0.01" placeholder="0.00" style="font-size: 20px; font-weight: 700; text-align: center;">
+                </div>
+                <div class="input-group">
+                    <label for="gasto-metodo">Método de Pago:</label>
+                    <select id="gasto-metodo">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia Bancaria</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-gray" data-close="modal-gasto">Cancelar</button>
+                <button class="btn btn-red" id="btn-guardar-gasto">Registrar Egreso</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERTA / TOAST -->
+    <div id="toast" class="toast">
+        <span class="toast-indicator" id="toast-icon"></span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- INDICADOR INFERIOR DE PERSISTENCIA -->
+    <div class="data-indicator">
+        <span class="data-dot"></span>
+        <span>Datos guardados en Local Storage localmente</span>
+    </div>
+
+    <!-- Módulo Main de la Aplicación -->
+    <script type="module" src="/src/main.js"></script>
+    
+    <!-- Registro del Service Worker para PWA/Offline -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('Service Worker registrado con éxito:', reg.scope))
+                    .catch(err => console.error('Error al registrar el Service Worker:', err));
+            });
+        }
+    </script>
+</body>
+</html>

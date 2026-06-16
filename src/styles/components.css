@@ -1,0 +1,473 @@
+/* Estilos de Componentes Reutilizables (Design System) */
+
+/* 1. Botones Modernos */
+.btn {
+    padding: 10px 18px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+    user-select: none;
+}
+
+.btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+}
+
+.btn .icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* Colores de Botón */
+.btn-blue {
+    background-color: var(--info-light);
+    color: white;
+}
+.btn-blue:hover {
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+
+.btn-green {
+    background-color: var(--accent-light);
+    color: white;
+}
+.btn-green:hover {
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
+}
+
+.btn-red {
+    background-color: var(--danger-light);
+    color: white;
+}
+.btn-red:hover {
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
+}
+
+.btn-gray {
+    background-color: var(--neutral-200);
+    color: var(--neutral-800);
+    box-shadow: none;
+}
+.btn-gray:hover {
+    background-color: var(--neutral-300);
+    box-shadow: none;
+}
+
+.btn-orange {
+    background-color: var(--secondary);
+    color: white;
+}
+.btn-orange:hover {
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
+}
+
+.btn-large {
+    padding: 14px 28px;
+    font-size: 16px;
+    width: 100%;
+}
+
+/* Botones de texto simple */
+.btn-text {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition-fast);
+}
+
+.btn-text-green { color: var(--accent-light); }
+.btn-text-green:hover { background-color: var(--accent-soft); }
+
+.btn-text-red { color: var(--danger-light); }
+.btn-text-red:hover { background-color: var(--danger-soft); }
+
+/* 2. Contenedor de Tarjetas (Cards) */
+.card-container {
+    background-color: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--neutral-200);
+    overflow: hidden;
+    overflow-x: auto;
+    margin-bottom: 24px;
+}
+
+/* 3. Tablas Modernas y Elegantes */
+.modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.modern-table th {
+    background-color: var(--neutral-50);
+    color: var(--neutral-500);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--neutral-200);
+}
+
+.modern-table td {
+    padding: 12px 14px;
+    color: var(--neutral-650);
+    border-bottom: 1px solid var(--neutral-100);
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.modern-table tr:last-child td {
+    border-bottom: none;
+}
+
+.modern-table tr:hover td {
+    background-color: var(--neutral-50);
+}
+
+/* Tablas compactas (para POS / Carrito) */
+.small-table th {
+    padding: 10px 14px;
+    font-size: 13px;
+}
+.small-table td {
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+/* 4. Formularios, Inputs y Selects */
+.input-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 15px;
+    color: var(--neutral-650);
+    font-family: var(--font-body);
+}
+
+.input-group input, 
+.input-group select, 
+.input-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--neutral-800);
+    border: 1.5px solid var(--neutral-300);
+    border-radius: var(--radius-sm);
+    background-color: white;
+    font-family: var(--font-body);
+    transition: all var(--transition-fast);
+}
+
+.input-group input::placeholder {
+    color: var(--neutral-400);
+}
+
+.input-group input:focus, 
+.input-group select:focus, 
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px hsl(var(--primary-h), var(--primary-s), 92%);
+}
+
+.input-group input[readonly] {
+    background-color: var(--neutral-100);
+    color: var(--neutral-500);
+    cursor: not-allowed;
+}
+
+/* Input con Icono */
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-with-icon input {
+    padding-right: 44px;
+}
+
+.input-with-icon .inner-icon {
+    position: absolute;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neutral-400);
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+}
+
+.input-with-icon .inner-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+}
+
+.input-help {
+    font-size: 13px;
+    color: var(--neutral-550);
+    margin-top: 4px;
+}
+
+.divider-text {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: var(--neutral-400);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 20px 0;
+}
+
+.divider-text::before,
+.divider-text::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1.5px solid var(--neutral-200);
+}
+
+.divider-text:not(:empty)::before {
+    margin-right: 12px;
+}
+
+.divider-text:not(:empty)::after {
+    margin-left: 12px;
+}
+
+/* 5. Ventanas Modales */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.45); /* Slate oscuro semi-transparente */
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.modal.open {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--neutral-200);
+    transform: scale(0.95);
+    transition: transform var(--transition-normal);
+}
+
+.modal.open .modal-content {
+    transform: scale(1);
+}
+
+.modal-small {
+    max-width: 460px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--neutral-200);
+    padding-bottom: 14px;
+}
+
+.modal-header h2 {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--neutral-900);
+}
+
+.btn-close-modal {
+    background: transparent;
+    border: none;
+    font-size: 26px;
+    color: var(--neutral-400);
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.btn-close-modal:hover {
+    color: var(--neutral-800);
+    background-color: var(--neutral-100);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    border-top: 1px solid var(--neutral-200);
+    padding-top: 18px;
+}
+
+.modal-footer .btn {
+    min-width: 120px;
+}
+
+/* 6. Sistema de Notificaciones (Toasts) */
+.toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background-color: white;
+    color: var(--neutral-800);
+    padding: 14px 20px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-xl);
+    border-left: 5px solid var(--accent-light);
+    z-index: 300;
+    transform: translateX(130%);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 380px;
+}
+
+.toast.show {
+    transform: translateX(0);
+}
+
+.toast.error {
+    border-left-color: var(--danger-light);
+}
+
+.toast-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+}
+
+.toast-indicator svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+}
+
+.toast.error .toast-indicator {
+    color: var(--danger-light);
+}
+
+.toast:not(.error) .toast-indicator {
+    color: var(--accent-light);
+}
+
+/* 7. Indicador Visual de Datos Guardados */
+.data-indicator {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--neutral-500);
+    box-shadow: var(--shadow-md);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--neutral-200);
+    pointer-events: none;
+}
+
+.data-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background-color: var(--accent-light);
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.4; }
+}
+
+@media (max-width: 640px) {
+    .toast {
+        right: 12px;
+        left: 12px;
+        top: 12px;
+        max-width: none;
+    }
+    .data-indicator {
+        display: none; /* Ocultar en celulares */
+    }
+}

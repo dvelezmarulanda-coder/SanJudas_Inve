@@ -1,0 +1,117 @@
+/* Variables del Sistema de Diseño - Tienda Naturista San Judas */
+
+:root {
+    /* Paleta de Colores (HSL Curada para look ultra premium) */
+    --primary-h: 170; /* Emerald / Teals */
+    --primary-s: 77%;
+    --primary-l: 26%;
+    
+    --primary: hsl(var(--primary-h), var(--primary-s), var(--primary-l)); /* #0f766e - Verde Esmeralda Corporativo */
+    --primary-light: hsl(var(--primary-h), var(--primary-s), 35%);
+    --primary-dark: hsl(var(--primary-h), var(--primary-s), 18%);
+    --primary-soft: hsl(var(--primary-h), 40%, 95%);
+    
+    --secondary-h: 25; /* Naranjas / Terracota */
+    --secondary: hsl(var(--secondary-h), 95%, 46%); /* #ea580c */
+    --secondary-light: hsl(var(--secondary-h), 95%, 55%);
+    --secondary-soft: hsl(var(--secondary-h), 100%, 96%);
+
+    --accent-h: 142; /* Verde Menta para éxitos */
+    --accent: hsl(var(--accent-h), 72%, 29%); /* #166534 */
+    --accent-light: hsl(var(--accent-h), 76%, 36%); /* #16a34a */
+    --accent-soft: hsl(var(--accent-h), 80%, 96%); /* #f0fdf4 */
+
+    --danger-h: 0; /* Rojo Coral para peligros y alertas críticas */
+    --danger: hsl(var(--danger-h), 84%, 44%); /* #b91c1c */
+    --danger-light: hsl(var(--danger-h), 72%, 50%); /* #dc2626 */
+    --danger-soft: hsl(var(--danger-h), 100%, 97%); /* #fef2f2 */
+
+    --info-h: 217; /* Azul premium */
+    --info: hsl(var(--info-h), 91%, 38%); /* #1d4ed8 */
+    --info-light: hsl(var(--info-h), 84%, 48%); /* #2563eb */
+    --info-soft: hsl(var(--info-h), 100%, 96%); /* #eff6ff */
+
+    /* Grises Neutros Modernos (Slate) */
+    --neutral-50: #f1f5f9;
+    --neutral-100: #e2e8f0; /* Fondo del body más oscuro para reducir deslumbramiento */
+    --neutral-200: #cbd5e1; /* Bordes ligeramente más oscuros para contraste perfecto */
+    --neutral-300: #94a3b8;
+    --neutral-400: #64748b;
+    --neutral-500: #475569;
+    --neutral-650: #334155;
+    --neutral-800: #1e293b;
+    --neutral-900: #0f172a;
+
+    /* Sombras Elevadas Sofisticadas (Box Shadows) */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    
+    /* Bordes y Transiciones */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-round: 9999px;
+    
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Tipografía */
+    --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Reset Global CSS */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    background-color: var(--neutral-100);
+    color: var(--neutral-800);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar Personalizado */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--neutral-100);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--neutral-300);
+    border-radius: var(--radius-round);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neutral-400);
+}
+
+/* Clases de Utilidad de Texto */
+.text-red { color: var(--danger-light) !important; }
+.text-green { color: var(--accent-light) !important; }
+.text-blue { color: var(--info-light) !important; }
+.text-orange { color: var(--secondary) !important; }
+.font-bold { font-weight: 700 !important; }
+.font-large { font-size: 18px !important; }
+.flex-1 { flex: 1 !important; }
+.display-none { display: none !important; }
