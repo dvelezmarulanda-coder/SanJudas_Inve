@@ -18,11 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 2. Render de fecha de hoy con estilo elegante en español
     inicializarFechas();
 
-    // 3. Inyección del Logo de la Tienda en el Sidebar
-    const logoContainer = document.getElementById('logo-svg');
-    if (logoContainer) {
-        logoContainer.innerHTML = Icons.get('logo', 'sidebar-logo');
-    }
+    // 3. (Logo de San Judas Tadeo ya viene cargado estáticamente en HTML)
 
     // 4. Inicializar escuchas globales de modales comunes
     UI.initModalListeners();

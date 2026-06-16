@@ -22,22 +22,25 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.sidebar-logo-container {
+.logo {
     display: flex;
     justify-content: center;
     align-items: center;
     margin-bottom: 12px;
 }
 
-.sidebar-logo-container svg {
-    width: 50px;
-    height: 50px;
-    filter: drop-shadow(0 2px 8px rgba(102, 187, 106, 0.3));
+.sidebar-logo-img {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     transition: transform var(--transition-normal);
 }
 
-.sidebar:hover .sidebar-logo-container svg {
-    transform: rotate(15deg) scale(1.05);
+.sidebar:hover .sidebar-logo-img {
+    transform: scale(1.05);
 }
 
 .sidebar-header h1 {
