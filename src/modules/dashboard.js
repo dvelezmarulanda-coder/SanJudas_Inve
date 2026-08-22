@@ -107,11 +107,59 @@ const DashboardModule = {
     },
 
     /**
-     * Lee un archivo .json y restaura las colecciones del LocalStorage tras confirmación
+     * Lee un archivo .json o .csv y restaura las colecciones en la base de datos y Supabase
      */
     importarBackup: function (e) {
-        UI.showToast("La restauración desde archivo está deshabilitada en el modo en la nube (Supabase).", true);
-        e.target.value = ''; // Reset input
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (!confirm("¿Está seguro de que desea importar esta copia de seguridad? Se integrarán los datos con la base de datos en la nube.")) {
+            e.target.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                const content = event.target.result;
+                if (file.name.endsWith('.json')) {
+                    const data = JSON.parse(content);
+                    let count = 0;
+                    if (Array.isArray(data.productos) && data.productos.length > 0) {
+                        DB.set('productos', data.productos);
+                        count += data.productos.length;
+                    }
+                    if (Array.isArray(data.proveedores) && data.proveedores.length > 0) {
+                        DB.set('proveedores', data.proveedores);
+                        count += data.proveedores.length;
+                    }
+                    if (Array.isArray(data.ventas) && data.ventas.length > 0) {
+                        DB.set('ventas', data.ventas);
+                        count += data.ventas.length;
+                    }
+                    if (Array.isArray(data.gastos) && data.gastos.length > 0) {
+                        DB.set('gastos', data.gastos);
+                        count += data.gastos.length;
+                    }
+                    UI.showToast(`Copia de seguridad restaurada con éxito (${count} registros cargados)`);
+                } else {
+                    // Tratar como CSV de productos
+                    import('./products.js').then(module => {
+                        module.default.importarArchivo(e);
+                    });
+                    return;
+                }
+
+                this.init();
+            } catch (err) {
+                console.error("Error importando copia de seguridad:", err);
+                UI.showToast("Error al procesar la copia de seguridad. Verifique el formato.", true);
+            } finally {
+                e.target.value = '';
+            }
+        };
+
+        reader.readAsText(file);
     },
 
     /**

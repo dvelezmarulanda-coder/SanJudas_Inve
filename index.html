@@ -254,6 +254,10 @@
                             <option value="bajo">Stock bajo</option>
                             <option value="ok">Stock suficiente</option>
                         </select>
+                        <button class="btn btn-green" id="btn-importar-productos-csv" title="Importar o restaurar productos desde Excel/CSV/JSON" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <span class="icon" data-icon="import"></span> Importar Excel/CSV
+                        </button>
+                        <input type="file" id="input-importar-productos-file" accept=".csv,.json,.txt" style="display: none;">
                         <button class="btn btn-gray" id="btn-exportar-productos-csv" title="Exportar a CSV">
                             <span class="icon" data-icon="export"></span> Exportar CSV
                         </button>

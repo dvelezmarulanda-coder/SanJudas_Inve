@@ -88,6 +88,23 @@ const ProductsModule = {
             btnExportar.addEventListener('click', () => this.exportarCSV());
         }
 
+        // Botón e input importar CSV/Excel/JSON
+        const btnImportar = document.getElementById('btn-importar-productos-csv');
+        const inputImportar = document.getElementById('input-importar-productos-file');
+
+        if (btnImportar && inputImportar) {
+            const nuevoBtn = btnImportar.cloneNode(true);
+            btnImportar.parentNode.replaceChild(nuevoBtn, btnImportar);
+            nuevoBtn.addEventListener('click', () => {
+                const newInput = document.getElementById('input-importar-productos-file');
+                if (newInput) newInput.click();
+            });
+
+            const nuevoInput = inputImportar.cloneNode(true);
+            inputImportar.parentNode.replaceChild(nuevoInput, inputImportar);
+            nuevoInput.addEventListener('change', (e) => this.importarArchivo(e));
+        }
+
         // === Cálculo interactivo Costo + Ganancia% → Precio de Venta ===
         const inputCosto = document.getElementById('prod-costo');
         const inputGanancia = document.getElementById('prod-ganancia');
@@ -473,6 +490,170 @@ const ProductsModule = {
 
         const hoy = new Date().toISOString().split('T')[0];
         UI.exportToCSV(headers, rows, `inventario-productos-${hoy}.csv`);
+    },
+
+    /**
+     * Procesa un archivo (CSV o JSON) cargado por la usuaria e importa los productos al sistema y a Supabase
+     */
+    importarArchivo: function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            const content = event.target.result;
+            try {
+                let productosParaImportar = [];
+
+                if (file.name.endsWith('.json')) {
+                    const parsed = JSON.parse(content);
+                    if (Array.isArray(parsed)) {
+                        productosParaImportar = parsed;
+                    } else if (parsed && Array.isArray(parsed.productos)) {
+                        productosParaImportar = parsed.productos;
+                    } else if (parsed && typeof parsed === 'object') {
+                        productosParaImportar = [parsed];
+                    }
+                } else {
+                    productosParaImportar = this.parsearCSVProductos(content);
+                }
+
+                if (!Array.isArray(productosParaImportar) || productosParaImportar.length === 0) {
+                    UI.showToast("No se encontraron registros de productos válidos en el archivo seleccionado", true);
+                    e.target.value = '';
+                    return;
+                }
+
+                let creados = 0;
+                let actualizados = 0;
+                const productosActuales = DB.get('productos');
+
+                for (const item of productosParaImportar) {
+                    const codigo = String(item.codigo || item.codigoBarras || item['código de barras'] || item['código'] || '').trim();
+                    const nombre = String(item.nombre || item.nombreProducto || item['nombre del producto'] || '').trim();
+
+                    if (!codigo || !nombre) continue;
+
+                    const precioCosto = parseFloat(item.precioCosto || item.preciocosto || item['precio costo'] || item['costo'] || 0) || 0;
+                    const ganancia = parseFloat(item.ganancia || item['ganancia %'] || item['ganancia'] || 0) || 0;
+                    const precio = parseFloat(item.precio || item.precioVenta || item['precio venta'] || 0) || 0;
+                    const stock = parseInt(item.stock || item.stockActual || item['stock actual'] || item['stock'] || 0) || 0;
+                    const stockMinimo = parseInt(item.stockMinimo || item.stockminimo || item['stock mínimo alerta'] || item['stock mínimo'] || 5) || 5;
+                    const laboratorio = (item.laboratorio || item['laboratorio'] || '') === 'N/A' ? null : (item.laboratorio || null);
+                    const vencimiento = item.vencimiento || item['vencimiento'] || null;
+
+                    const prodObj = {
+                        codigo,
+                        nombre,
+                        laboratorio: laboratorio ? String(laboratorio).trim() : null,
+                        precioCosto,
+                        ganancia,
+                        precio,
+                        stock,
+                        stockMinimo,
+                        vencimiento: vencimiento ? String(vencimiento).trim() : null,
+                        fechaIngreso: item.fechaIngreso || item.fechaingreso || new Date().toISOString().split('T')[0],
+                        infoExtra: item.infoExtra || item.infoextra || null,
+                        lotes: Array.isArray(item.lotes) && item.lotes.length > 0 ? item.lotes : [{ vencimiento: vencimiento ? String(vencimiento).trim() : null, stock }]
+                    };
+
+                    const idx = productosActuales.findIndex(p => p.codigo === codigo);
+                    if (idx !== -1) {
+                        productosActuales[idx] = { ...productosActuales[idx], ...prodObj };
+                        actualizados++;
+                    } else {
+                        productosActuales.push(prodObj);
+                        creados++;
+                    }
+                }
+
+                // Guardar en caché local, localStorage y enviar masivamente a Supabase
+                DB.set('productos', productosActuales);
+
+                UI.showToast(`¡Importación exitosa! ${creados} nuevos productos agregados, ${actualizados} actualizados`);
+                this.render();
+
+                // Sincronizar módulos de Dashboard e Inventario
+                DashboardModule.renderKPIs();
+                DashboardModule.renderLowStockAlerts();
+                InventoryModule.render();
+
+            } catch (err) {
+                console.error("Error al importar productos:", err);
+                UI.showToast("Ocurrió un error al procesar el archivo de productos", true);
+            } finally {
+                e.target.value = '';
+            }
+        };
+
+        reader.readAsText(file);
+    },
+
+    /**
+     * Convierte texto CSV en una lista de objetos producto
+     */
+    parsearCSVProductos: function (csvText) {
+        const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (lines.length < 2) return [];
+
+        const delimiter = lines[0].includes(';') ? ';' : ',';
+
+        const splitLine = (line) => {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"' || char === "'") {
+                    inQuotes = !inQuotes;
+                } else if (char === delimiter && !inQuotes) {
+                    result.push(cur.trim().replace(/^["']|["']$/g, ''));
+                    cur = '';
+                } else {
+                    cur += char;
+                }
+            }
+            result.push(cur.trim().replace(/^["']|["']$/g, ''));
+            return result;
+        };
+
+        const headers = splitLine(lines[0]).map(h => h.toLowerCase());
+        const result = [];
+
+        for (let i = 1; i < lines.length; i++) {
+            const values = splitLine(lines[i]);
+            if (values.length === 0 || (values.length === 1 && values[0] === '')) continue;
+            
+            const row = {};
+            headers.forEach((h, idx) => {
+                row[h] = values[idx] !== undefined ? values[idx] : '';
+            });
+
+            const codigo = row['código de barras'] || row['codigo de barras'] || row['código'] || row['codigo'] || row['code'] || values[0];
+            const nombre = row['nombre del producto'] || row['nombre'] || row['producto'] || values[1];
+            const laboratorio = row['laboratorio'] || row['lab'] || values[2];
+            const stock = row['stock actual'] || row['stock'] || values[3];
+            const stockMinimo = row['stock mínimo alerta'] || row['stock minimo'] || row['stockminimo'] || values[4];
+            const precioCosto = row['precio costo'] || row['preciocosto'] || row['costo'] || values[5];
+            const precio = row['precio venta'] || row['precio'] || values[6];
+            const ganancia = row['ganancia %'] || row['ganancia'] || values[7];
+            const vencimiento = row['vencimiento'] || row['fecha vencimiento'] || values[8];
+
+            if (codigo && nombre) {
+                result.push({
+                    codigo: String(codigo).trim(),
+                    nombre: String(nombre).trim(),
+                    laboratorio: laboratorio ? String(laboratorio).trim() : null,
+                    stock: parseInt(stock) || 0,
+                    stockMinimo: parseInt(stockMinimo) || 5,
+                    precioCosto: parseFloat(precioCosto) || 0,
+                    precio: parseFloat(precio) || 0,
+                    ganancia: parseFloat(ganancia) || 0,
+                    vencimiento: vencimiento ? String(vencimiento).trim() : null
+                });
+            }
+        }
+        return result;
     },
 
     /**

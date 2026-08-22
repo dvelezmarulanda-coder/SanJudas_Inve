@@ -12,8 +12,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Inicializar clase de tab por defecto
     document.body.classList.add('tab-dashboard-active');
 
-    // 1. Inicialización de datos desde Supabase
-    await DB.init();
+    // 1. Inicialización de datos desde Supabase con callback de refresco Realtime
+    await DB.init((table, eventType) => {
+        console.log(`[Realtime Update] Cambio recibido en tabla '${table}' (${eventType})`);
+        
+        // Determinar qué pestaña está activa actualmente
+        const activeBtn = document.querySelector('.sidebar-nav .sidebar-btn.active');
+        const activeTab = activeBtn ? activeBtn.getAttribute('data-tab') : 'dashboard';
+
+        // Refrescar KPIs globales del dashboard
+        DashboardModule.renderKPIs();
+        DashboardModule.renderLowStockAlerts();
+
+        // Refrescar módulo activo según corresponda
+        if (activeTab === 'dashboard') {
+            DashboardModule.init();
+        } else if (activeTab === 'productos' && (table === 'productos' || table === 'proveedores')) {
+            ProductsModule.render();
+        } else if (activeTab === 'proveedores' && table === 'proveedores') {
+            ProvidersModule.render();
+        } else if (activeTab === 'inventario' && table === 'productos') {
+            InventoryModule.render();
+        } else if (activeTab === 'ventas' && table === 'productos') {
+            SalesModule.render();
+        }
+    });
 
     // 2. Render de fecha de hoy con estilo elegante en español
     inicializarFechas();
@@ -33,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     DashboardModule.init();
 
     // 8. Mensaje de bienvenida profesional
-    UI.showToast("Sistema de Gestión San Judas conectado a la nube");
+    UI.showToast("Sistema de Gestión San Judas sincronizado y con Realtime activo");
 });
 
 /**
