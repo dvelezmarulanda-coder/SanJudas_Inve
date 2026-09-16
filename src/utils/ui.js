@@ -30,19 +30,10 @@ const UI = {
     },
 
     /**
-     * Inicializa listeners generales para cerrar modales al hacer clic fuera o en botones marcados
+     * Inicializa listeners generales para cerrar modales únicamente mediante botones con data-close (ej. Cancelar o botón X)
      */
     initModalListeners: function () {
-        // Cerrar al hacer clic fuera
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    this.closeModal(modal.id);
-                }
-            });
-        });
-
-        // Cerrar con elementos data-close
+        // Cerrar únicamente con elementos data-close (botón de cancelar o X)
         document.querySelectorAll('[data-close]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const targetId = btn.getAttribute('data-close');
