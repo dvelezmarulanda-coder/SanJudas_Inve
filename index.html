@@ -413,13 +413,19 @@
                                 <span class="total-amount">$<span id="venta-total">0.00</span></span>
                             </div>
                             
-                            <div class="input-group">
-                                <label for="metodo-pago">Método de Pago:</label>
-                                <select id="metodo-pago">
-                                    <option value="Efectivo">Efectivo</option>
-                                    <option value="Tarjeta">Tarjeta de Débito/Crédito</option>
-                                    <option value="Transferencia">Transferencia Bancaria</option>
-                                </select>
+                            <div class="metodo-pago-group">
+                                <label class="metodo-pago-label">Método de Pago:</label>
+                                <div class="metodo-pago-toggle" id="metodo-pago-toggle">
+                                    <button type="button" class="btn-metodo active" data-metodo="Efectivo" id="btn-metodo-efectivo">
+                                        <span class="metodo-icon">💵</span>
+                                        <span>Efectivo</span>
+                                    </button>
+                                    <button type="button" class="btn-metodo" data-metodo="Transferencia" id="btn-metodo-transferencia">
+                                        <span class="metodo-icon">📲</span>
+                                        <span>Transferencia</span>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="metodo-pago" value="Efectivo">
                             </div>
                             
                             <button class="btn btn-green btn-large" id="btn-cobrar-venta">

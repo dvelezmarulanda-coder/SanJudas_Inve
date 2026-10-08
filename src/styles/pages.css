@@ -555,15 +555,15 @@
     background-color: var(--accent-soft);
     border: 1.5px dashed hsl(var(--accent-h), 50%, 80%);
     border-radius: var(--radius-md);
-    padding: 16px 20px;
+    padding: 10px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .total-label {
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--accent-light);
     text-transform: uppercase;
@@ -572,9 +572,68 @@
 
 .total-amount {
     font-family: var(--font-heading);
-    font-size: 32px;
+    font-size: 26px;
     font-weight: 800;
     color: var(--accent-light);
+}
+
+/* Selector Interactivo de Método de Pago (Efectivo / Transferencia) */
+.metodo-pago-group {
+    margin-bottom: 12px;
+}
+
+.metodo-pago-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--neutral-700);
+    margin-bottom: 5px;
+}
+
+.metodo-pago-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background-color: var(--neutral-100);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--neutral-200);
+}
+
+.btn-metodo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: var(--font-body);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--neutral-600);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    user-select: none;
+}
+
+.btn-metodo:hover {
+    color: var(--neutral-900);
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.btn-metodo.active {
+    background-color: white;
+    color: var(--primary);
+    border-color: hsl(var(--primary-h), 40%, 75%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    font-weight: 700;
+}
+
+.btn-metodo .metodo-icon {
+    font-size: 15px;
+    line-height: 1;
 }
 
 /* Cierre de Caja / Historial Corto */

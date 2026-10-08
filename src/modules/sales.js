@@ -18,13 +18,44 @@ const SalesModule = {
         this.renderCarrito();
         this.renderVentasHoy();
         this.renderResumenFinanciero();
+        this.resetMetodoPago();
         this.bindEvents();
+    },
+
+    /**
+     * Restablece el método de pago por defecto a Efectivo
+     */
+    resetMetodoPago: function () {
+        const inputMetodo = document.getElementById('metodo-pago');
+        if (inputMetodo) inputMetodo.value = 'Efectivo';
+
+        const btnEfectivo = document.getElementById('btn-metodo-efectivo');
+        const btnTransf = document.getElementById('btn-metodo-transferencia');
+        if (btnEfectivo && btnTransf) {
+            btnEfectivo.classList.add('active');
+            btnTransf.classList.remove('active');
+        }
     },
 
     /**
      * Vincula listeners para interacción en el Punto de Venta (POS)
      */
     bindEvents: function () {
+        // Selector interactivo de Método de Pago (Efectivo / Transferencia)
+        const toggleButtons = document.querySelectorAll('#metodo-pago-toggle .btn-metodo');
+        const inputMetodo = document.getElementById('metodo-pago');
+
+        toggleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                toggleButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const metodo = btn.getAttribute('data-metodo');
+                if (inputMetodo) {
+                    inputMetodo.value = metodo;
+                }
+            });
+        });
+
         // Input Escáner de Barras
         const scanInput = document.getElementById('scan-input');
         if (scanInput) {
