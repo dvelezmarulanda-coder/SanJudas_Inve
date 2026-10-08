@@ -1,13 +1,12 @@
-/* Módulo de Catálogo de Productos */
+/* Módulo de Catálogo e Inventario de Productos */
 import DB from '../database/db.js';
 import UI from '../utils/ui.js';
 import Icons from '../utils/icons.js';
 import DashboardModule from './dashboard.js';
-import InventoryModule from './inventory.js';
 
 const ProductsModule = {
     /**
-     * Inicializa el módulo, bindea eventos y renderiza los productos
+     * Inicializa el módulo, bindea eventos y renderiza los productos e inventario
      */
     init: function () {
         this.render();
@@ -15,7 +14,7 @@ const ProductsModule = {
     },
 
     /**
-     * Vincula los listeners de eventos para interactuar con la UI de productos
+     * Vincula los listeners de eventos para interactuar con la UI de productos e inventario
      */
     bindEvents: function () {
         // Buscador por teclado
@@ -24,7 +23,7 @@ const ProductsModule = {
             searchInput.addEventListener('keyup', () => this.render());
         }
 
-        // Filtro por nivel de stock
+        // Filtro por nivel de stock y vencimiento
         const filterStock = document.getElementById('filter-stock-status');
         if (filterStock) {
             filterStock.addEventListener('change', () => this.render());
@@ -39,7 +38,7 @@ const ProductsModule = {
             });
         }
 
-        // Botón abrir modal producto existente (restock)
+        // Botón abrir modal producto existente (restock rápido)
         const btnExistente = document.getElementById('btn-producto-existente');
         if (btnExistente) {
             btnExistente.addEventListener('click', () => {
@@ -71,6 +70,14 @@ const ProductsModule = {
             const nuevoBtn = btnGuardarRestock.cloneNode(true);
             btnGuardarRestock.parentNode.replaceChild(nuevoBtn, btnGuardarRestock);
             nuevoBtn.addEventListener('click', async () => await this.guardarRestock());
+        }
+
+        // Botón confirmar ajuste modal de inventario
+        const btnConfirmarAjuste = document.getElementById('btn-confirmar-ajuste');
+        if (btnConfirmarAjuste) {
+            const nuevoBtn = btnConfirmarAjuste.cloneNode(true);
+            btnConfirmarAjuste.parentNode.replaceChild(nuevoBtn, btnConfirmarAjuste);
+            nuevoBtn.addEventListener('click', async () => await this.confirmarAjuste());
         }
 
         // Botón guardar producto
@@ -111,7 +118,6 @@ const ProductsModule = {
         const inputPrecio = document.getElementById('prod-precio');
 
         if (inputCosto && inputGanancia && inputPrecio) {
-            // Cuando cambia Costo o Ganancia% → recalcular Precio de Venta
             const calcularPrecioDesdeMargen = () => {
                 const costo = parseFloat(inputCosto.value) || 0;
                 const ganancia = parseFloat(inputGanancia.value) || 0;
@@ -124,7 +130,6 @@ const ProductsModule = {
             inputCosto.addEventListener('input', calcularPrecioDesdeMargen);
             inputGanancia.addEventListener('input', calcularPrecioDesdeMargen);
 
-            // Cuando cambia Precio de Venta directamente → recalcular Ganancia%
             inputPrecio.addEventListener('input', () => {
                 const costo = parseFloat(inputCosto.value) || 0;
                 const precio = parseFloat(inputPrecio.value) || 0;
@@ -137,7 +142,35 @@ const ProductsModule = {
     },
 
     /**
-     * Renderiza la tabla de productos aplicando búsquedas y filtros
+     * Genera el HTML de estado de vencimiento para un lote individual
+     * @param {object} lote El objeto de lote { vencimiento, stock }
+     * @returns {string} HTML con badge de color
+     */
+    renderLoteBadge: function (lote) {
+        if (!lote.vencimiento) {
+            return `<span style="color: var(--neutral-400); font-style: italic; font-size: 13px;">Sin fecha (${lote.stock} uds)</span>`;
+        }
+
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const fVenc = new Date(lote.vencimiento + 'T00:00:00');
+        fVenc.setHours(0, 0, 0, 0);
+
+        const diffTime = fVenc.getTime() - hoy.getTime();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const fechaFormateada = UI.escapeHtml(lote.vencimiento);
+
+        if (diffDays < 0) {
+            return `<span class="stock-pill pill-red" style="font-size: 12px; padding: 3px 8px; font-weight: 700; display: inline-block; margin: 2px 0;">🔴 Vencido ${fechaFormateada} <strong>(${lote.stock})</strong></span>`;
+        } else if (diffDays <= 30) {
+            return `<span class="stock-pill" style="background-color: var(--secondary-soft); color: var(--secondary); font-size: 12px; padding: 3px 8px; font-weight: 700; border: 1px solid hsl(var(--secondary-h), 80%, 90%); display: inline-block; margin: 2px 0;">⚠️ ${fechaFormateada} <strong>(${lote.stock})</strong></span>`;
+        } else {
+            return `<span class="stock-pill pill-green" style="font-size: 12px; padding: 3px 8px; font-weight: 600; display: inline-block; margin: 2px 0;">🟢 ${fechaFormateada} <strong>(${lote.stock})</strong></span>`;
+        }
+    },
+
+    /**
+     * Renderiza la tabla unificada de productos e inventario aplicando búsquedas y filtros
      */
     render: function () {
         const query = document.getElementById('search-prod')?.value.toLowerCase() || "";
@@ -147,6 +180,9 @@ const ProductsModule = {
 
         if (!tbody) return;
 
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
         // Filtrar productos
         const filtrados = productos.filter(p => {
             const matchQuery = p.nombre.toLowerCase().includes(query) ||
@@ -154,16 +190,28 @@ const ProductsModule = {
                 (p.laboratorio && p.laboratorio.toLowerCase().includes(query)) ||
                 (p.proveedor && p.proveedor.toLowerCase().includes(query));
 
-            const matchStock = stockFilter === "todos" ||
-                (stockFilter === "bajo" && p.stock <= (p.stockMinimo !== undefined ? p.stockMinimo : 5)) ||
-                (stockFilter === "ok" && p.stock > (p.stockMinimo !== undefined ? p.stockMinimo : 5));
+            let matchStock = true;
+            if (stockFilter === "bajo") {
+                matchStock = p.stock <= (p.stockMinimo !== undefined ? p.stockMinimo : 5);
+            } else if (stockFilter === "ok") {
+                matchStock = p.stock > (p.stockMinimo !== undefined ? p.stockMinimo : 5);
+            } else if (stockFilter === "vencidos") {
+                const lotes = p.lotes && p.lotes.length > 0 ? p.lotes.filter(l => l.stock > 0) : (p.vencimiento ? [{ vencimiento: p.vencimiento, stock: p.stock }] : []);
+                matchStock = lotes.some(l => {
+                    if (!l.vencimiento) return false;
+                    const fVenc = new Date(l.vencimiento + 'T00:00:00');
+                    fVenc.setHours(0, 0, 0, 0);
+                    const diffDays = Math.ceil((fVenc.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+                    return diffDays <= 30;
+                });
+            }
 
             return matchQuery && matchStock;
         });
 
         if (filtrados.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--neutral-400);">
-                No se encontraron productos registrados. 
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--neutral-400);">
+                No se encontraron productos registrados en inventario. 
                 Haga clic en "+ Nuevo Producto" para comenzar.
             </td></tr>`;
             return;
@@ -172,22 +220,58 @@ const ProductsModule = {
         tbody.innerHTML = "";
         filtrados.forEach(p => {
             const isLowStock = p.stock <= (p.stockMinimo !== undefined ? p.stockMinimo : 5);
-            const stockBadge = `<span class="stock-pill ${isLowStock ? 'pill-red' : 'pill-green'}">${p.stock} uds</span>`;
             
+            // Generar HTML de vencimientos múltiples
+            let fechaVencimientoHtml = '';
+            const lotesActivos = (p.lotes || []).filter(l => l.stock > 0);
+
+            if (lotesActivos.length === 0) {
+                if (p.vencimiento) {
+                    fechaVencimientoHtml = this.renderLoteBadge({ vencimiento: p.vencimiento, stock: p.stock });
+                } else {
+                    fechaVencimientoHtml = '<span style="color: var(--neutral-400); font-style: italic; font-size: 13px;">Sin fecha</span>';
+                }
+            } else if (lotesActivos.length === 1) {
+                fechaVencimientoHtml = this.renderLoteBadge(lotesActivos[0]);
+            } else {
+                lotesActivos.sort((a, b) => {
+                    if (!a.vencimiento) return 1;
+                    if (!b.vencimiento) return -1;
+                    return a.vencimiento.localeCompare(b.vencimiento);
+                });
+                fechaVencimientoHtml = '<div style="display: flex; flex-direction: column; gap: 2px;">';
+                lotesActivos.forEach(lote => {
+                    fechaVencimientoHtml += this.renderLoteBadge(lote);
+                });
+                fechaVencimientoHtml += '</div>';
+            }
+
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><code style="background-color: var(--neutral-100); padding: 4px 8px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; border: 1px solid var(--neutral-200);">${UI.escapeHtml(p.codigo)}</code></td>
-                <td style="font-weight: 600; color: var(--neutral-900);">${UI.escapeHtml(p.nombre)}</td>
-                <td>${UI.escapeHtml(p.laboratorio || '-')}</td>
-                <td>${stockBadge}</td>
-                <td style="font-weight: 700; color: var(--neutral-900);">${UI.formatCurrency(p.precio)}</td>
+                <td>
+                    <div style="font-weight: 600; color: var(--neutral-900); font-size: 14.5px;">${UI.escapeHtml(p.nombre)}</div>
+                    ${p.infoExtra ? `<div title="${UI.escapeHtml(p.infoExtra)}" style="cursor: help; font-size: 12px; color: var(--neutral-500); margin-top: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📝 ${UI.escapeHtml(p.infoExtra)}</div>` : ''}
+                </td>
+                <td><span style="color: var(--neutral-700); font-size: 13.5px;">${UI.escapeHtml(p.laboratorio || '-')}</span></td>
+                <td>${fechaVencimientoHtml}</td>
+                <td style="text-align: center;">
+                    <div style="display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+                        <button class="btn-stock-quick btn-stock-minus" data-code="${p.codigo}" title="Restar 1 unidad (-1)">-</button>
+                        <span class="stock-pill ${isLowStock ? 'pill-red' : 'pill-green'}">${p.stock} uds</span>
+                        <button class="btn-stock-quick btn-stock-plus" data-code="${p.codigo}" title="Sumar 1 unidad (+1)">+</button>
+                    </div>
+                </td>
+                <td style="font-weight: 700; color: var(--neutral-900); font-size: 14.5px;">${UI.formatCurrency(p.precio)}</td>
                 <td style="text-align: right;">
                     <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
-                        ${p.infoExtra ? `<span title="${UI.escapeHtml(p.infoExtra)}" style="cursor: help; font-size: 12px; color: var(--neutral-500); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block;">📝 ${UI.escapeHtml(p.infoExtra)}</span>` : ''}
-                        <button class="btn btn-blue btn-editar-prod-form" data-code="${p.codigo}" style="padding: 6px 12px; min-height: 32px; font-size: 12px;" title="Editar producto">
+                        <button class="btn btn-orange btn-ajuste-stock-modal" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Ajustar existencias (Compras, mermas, auditoría)">
+                            ${Icons.get('adjust')} Ajustar
+                        </button>
+                        <button class="btn btn-blue btn-editar-prod-form" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Editar producto">
                             ${Icons.get('edit')} Editar
                         </button>
-                        <button class="btn btn-red btn-eliminar-prod" data-code="${p.codigo}" style="padding: 6px 12px; min-height: 32px; font-size: 12px;" title="Eliminar producto">
+                        <button class="btn btn-red btn-eliminar-prod" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Eliminar producto">
                             ${Icons.get('trash')} Eliminar
                         </button>
                     </div>
@@ -201,11 +285,35 @@ const ProductsModule = {
     },
 
     /**
-     * Bindea eventos a los botones de edición y eliminación inyectados dinámicamente en la tabla
+     * Bindea eventos a los botones de ajuste, edición y eliminación inyectados dinámicamente en la tabla
      */
     bindTableActionButtons: function () {
+        // Botones Ajustar Stock Modal
+        document.querySelectorAll('#tabla-productos .btn-ajuste-stock-modal').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const code = btn.getAttribute('data-code');
+                this.abrirModalAjuste(code);
+            });
+        });
+
+        // Botones Rápido Menos (-1)
+        document.querySelectorAll('#tabla-productos .btn-stock-minus').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const code = btn.getAttribute('data-code');
+                await this.ajusteRapido(code, -1);
+            });
+        });
+
+        // Botones Rápido Más (+1)
+        document.querySelectorAll('#tabla-productos .btn-stock-plus').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const code = btn.getAttribute('data-code');
+                await this.ajusteRapido(code, 1);
+            });
+        });
+
         // Botones Editar
-        document.querySelectorAll('#tabla-productos .btn-blue').forEach(btn => {
+        document.querySelectorAll('#tabla-productos .btn-editar-prod-form').forEach(btn => {
             btn.addEventListener('click', () => {
                 const code = btn.getAttribute('data-code');
                 this.editar(code);
@@ -213,12 +321,147 @@ const ProductsModule = {
         });
 
         // Botones Eliminar
-        document.querySelectorAll('#tabla-productos .btn-red').forEach(btn => {
+        document.querySelectorAll('#tabla-productos .btn-eliminar-prod').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const code = btn.getAttribute('data-code');
                 await this.eliminar(code);
             });
         });
+    },
+
+    /**
+     * Realiza un ajuste de stock de una unidad rápidamente (+1 / -1)
+     * Aplica FEFO para restar (descuenta del lote que vence primero)
+     */
+    ajusteRapido: async function (codigo, delta) {
+        const productos = DB.get('productos');
+        const idx = productos.findIndex(p => p.codigo === codigo);
+        if (idx === -1) return;
+
+        const p = productos[idx];
+        const nuevoStock = p.stock + delta;
+
+        if (nuevoStock < 0) {
+            UI.showToast("El stock de existencias no puede ser menor a cero", true);
+            return;
+        }
+
+        // Ajustar lotes
+        if (p.lotes && p.lotes.length > 0) {
+            if (delta > 0) {
+                // Sumar al último lote (el más reciente)
+                const ultimoLote = p.lotes[p.lotes.length - 1];
+                ultimoLote.stock += delta;
+            } else {
+                // Restar del lote que vence primero (FEFO)
+                const lotesActivos = p.lotes.filter(l => l.stock > 0);
+                lotesActivos.sort((a, b) => {
+                    if (!a.vencimiento) return 1;
+                    if (!b.vencimiento) return -1;
+                    return a.vencimiento.localeCompare(b.vencimiento);
+                });
+                let restante = Math.abs(delta);
+                for (const lote of lotesActivos) {
+                    if (restante <= 0) break;
+                    const descontar = Math.min(lote.stock, restante);
+                    lote.stock -= descontar;
+                    restante -= descontar;
+                }
+            }
+        }
+
+        this.recalcularDesdeLotes(p);
+
+        const success = await DB.update('productos', 'codigo', p.codigo, p);
+        if (success) {
+            UI.showToast(`Stock de "${p.nombre}" actualizado a ${p.stock} unidades`);
+        }
+        
+        this.render();
+        DashboardModule.renderKPIs();
+        DashboardModule.renderLowStockAlerts();
+    },
+
+    /**
+     * Abre el modal de ajuste fino de inventario cargando los datos
+     */
+    abrirModalAjuste: function (codigo) {
+        const productos = DB.get('productos');
+        const p = productos.find(prod => prod.codigo === codigo);
+        if (!p) return;
+
+        document.getElementById('ajuste-cod').value = p.codigo;
+        document.getElementById('ajuste-nombre').textContent = p.nombre;
+        document.getElementById('ajuste-stock-actual').textContent = p.stock;
+        document.getElementById('ajuste-cant').value = '';
+        document.getElementById('ajuste-motivo').value = 'Compra';
+
+        UI.openModal('modal-ajuste');
+        setTimeout(() => {
+            document.getElementById('ajuste-cant')?.focus();
+        }, 300);
+    },
+
+    /**
+     * Procesa y guarda el ajuste fino ingresado en el modal
+     */
+    confirmarAjuste: async function () {
+        const codigo = document.getElementById('ajuste-cod').value;
+        const cant = parseInt(document.getElementById('ajuste-cant').value);
+        const motivo = document.getElementById('ajuste-motivo').value;
+
+        if (isNaN(cant) || cant === 0) {
+            UI.showToast("Por favor, ingrese una cantidad válida y diferente de cero", true);
+            return;
+        }
+
+        const productos = DB.get('productos');
+        const idx = productos.findIndex(p => p.codigo === codigo);
+        if (idx === -1) return;
+
+        const p = productos[idx];
+        const nuevoStock = p.stock + cant;
+
+        if (nuevoStock < 0) {
+            UI.showToast("El stock resultante no puede ser menor a cero. Revisa la cantidad ingresada.", true);
+            return;
+        }
+
+        const stockAnterior = p.stock;
+
+        // Ajustar lotes
+        if (p.lotes && p.lotes.length > 0) {
+            if (cant > 0) {
+                const ultimoLote = p.lotes[p.lotes.length - 1];
+                ultimoLote.stock += cant;
+            } else {
+                const lotesActivos = p.lotes.filter(l => l.stock > 0);
+                lotesActivos.sort((a, b) => {
+                    if (!a.vencimiento) return 1;
+                    if (!b.vencimiento) return -1;
+                    return a.vencimiento.localeCompare(b.vencimiento);
+                });
+                let restante = Math.abs(cant);
+                for (const lote of lotesActivos) {
+                    if (restante <= 0) break;
+                    const descontar = Math.min(lote.stock, restante);
+                    lote.stock -= descontar;
+                    restante -= descontar;
+                }
+            }
+        }
+
+        this.recalcularDesdeLotes(p);
+
+        const success = await DB.update('productos', 'codigo', p.codigo, p);
+        if (success) {
+            UI.showToast(`Stock de "${p.nombre}" modificado de ${stockAnterior} a ${p.stock} (${motivo})`);
+        }
+        UI.closeModal('modal-ajuste');
+        
+        this.render();
+        DashboardModule.renderKPIs();
+        DashboardModule.renderLowStockAlerts();
     },
 
     /**
@@ -361,7 +604,6 @@ const ProductsModule = {
         // Sincronizar otros módulos inmediatamente
         DashboardModule.renderKPIs();
         DashboardModule.renderLowStockAlerts();
-        InventoryModule.render();
     },
 
     /**
@@ -413,7 +655,6 @@ const ProductsModule = {
             // Sincronizar otros módulos
             DashboardModule.renderKPIs();
             DashboardModule.renderLowStockAlerts();
-            InventoryModule.render();
         }
     },
 
@@ -476,11 +717,12 @@ const ProductsModule = {
             return;
         }
 
-        const headers = ["Código de Barras", "Nombre del Producto", "Laboratorio", "Stock Actual", "Stock Mínimo Alerta", "Precio Costo", "Precio Venta", "Ganancia %"];
+        const headers = ["Código de Barras", "Nombre del Producto", "Laboratorio", "Vencimiento", "Stock Actual", "Stock Mínimo Alerta", "Precio Costo", "Precio Venta", "Ganancia %"];
         const rows = filtrados.map(p => [
             p.codigo,
             p.nombre,
             p.laboratorio || "N/A",
+            p.vencimiento || (p.lotes && p.lotes.length > 0 ? p.lotes[0].vencimiento : "N/A") || "N/A",
             p.stock,
             p.stockMinimo !== undefined ? p.stockMinimo : 5,
             p.precioCosto || 0,
@@ -573,10 +815,9 @@ const ProductsModule = {
                 UI.showToast(`¡Importación exitosa! ${creados} nuevos productos agregados, ${actualizados} actualizados`);
                 this.render();
 
-                // Sincronizar módulos de Dashboard e Inventario
+                // Sincronizar módulos de Dashboard
                 DashboardModule.renderKPIs();
                 DashboardModule.renderLowStockAlerts();
-                InventoryModule.render();
 
             } catch (err) {
                 console.error("Error al importar productos:", err);
@@ -764,7 +1005,6 @@ const ProductsModule = {
         // Sincronizar UI de los demás módulos de inmediato
         DashboardModule.renderKPIs();
         DashboardModule.renderLowStockAlerts();
-        InventoryModule.render();
     }
 };
 

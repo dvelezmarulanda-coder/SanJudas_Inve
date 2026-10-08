@@ -42,15 +42,11 @@
             </button>
             <button class="sidebar-btn" id="btn-productos" data-tab="productos">
                 <span class="icon" data-icon="products"></span>
-                <span>Productos</span>
+                <span>Productos e Inventario</span>
             </button>
             <button class="sidebar-btn" id="btn-proveedores" data-tab="proveedores">
                 <span class="icon" data-icon="providers"></span>
                 <span>Proveedores</span>
-            </button>
-            <button class="sidebar-btn" id="btn-inventario" data-tab="inventario">
-                <span class="icon" data-icon="inventory"></span>
-                <span>Inventario</span>
             </button>
             <button class="sidebar-btn" id="btn-ventas" data-tab="ventas">
                 <span class="icon" data-icon="sales"></span>
@@ -226,18 +222,18 @@
                 </div>
             </section>
 
-            <!-- PRODUCTOS -->
+            <!-- PRODUCTOS E INVENTARIO (UNIFICADO) -->
             <section id="sec-productos" class="section">
                 <div class="header-actions">
                     <div>
-                        <h2 class="page-title">Catálogo de Productos</h2>
-                        <p class="page-subtitle">Administra los productos de tu inventario, precios y laboratorios.</p>
+                        <h2 class="page-title">Inventario y Catálogo de Productos</h2>
+                        <p class="page-subtitle">Control centralizado de catálogo, existencias en stock, semáforo de vencimientos, precios y abastecimiento.</p>
                     </div>
-                    <div style="display: flex; gap: 12px;">
-                        <button class="btn btn-green" id="btn-producto-existente">
-                            <span class="icon" data-icon="plus"></span> Producto Existente
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-green" id="btn-producto-existente" title="Abastecer producto existente por escáner o código">
+                            <span class="icon" data-icon="plus"></span> Abastecer / Surtir Stock
                         </button>
-                        <button class="btn btn-blue" id="btn-nuevo-producto">
+                        <button class="btn btn-blue" id="btn-nuevo-producto" title="Registrar un nuevo producto en catálogo">
                             <span class="icon" data-icon="plus"></span> Nuevo Producto
                         </button>
                     </div>
@@ -246,13 +242,14 @@
                 <div class="search-filter-bar">
                     <div class="search-input-wrapper">
                         <span class="search-icon" data-icon="search"></span>
-                        <input type="text" id="search-prod" placeholder="Buscar por nombre, código o laboratorio...">
+                        <input type="text" id="search-prod" placeholder="Buscar por nombre, código de barras o laboratorio...">
                     </div>
                     <div class="filter-wrapper">
                         <select id="filter-stock-status">
-                            <option value="todos">Todos los niveles de Stock</option>
-                            <option value="bajo">Stock bajo</option>
-                            <option value="ok">Stock suficiente</option>
+                            <option value="todos">Todos los productos</option>
+                            <option value="bajo">🔴 Stock bajo / Crítico</option>
+                            <option value="ok">🟢 Stock suficiente</option>
+                            <option value="vencidos">⚠️ Por vencer o vencidos</option>
                         </select>
                         <button class="btn btn-green" id="btn-importar-productos-csv" title="Importar o restaurar productos desde Excel/CSV/JSON" style="display: inline-flex; align-items: center; gap: 6px;">
                             <span class="icon" data-icon="import"></span> Importar Excel/CSV
@@ -269,11 +266,12 @@
                         <thead>
                             <tr>
                                 <th>Código</th>
-                                <th>Nombre</th>
+                                <th>Nombre del Producto</th>
                                 <th>Laboratorio</th>
-                                <th>Stock</th>
-                                <th>Precio</th>
-                                <th style="text-align: right;">Información</th>
+                                <th>Vencimiento / Lotes</th>
+                                <th style="text-align: center;">Stock Actual</th>
+                                <th>Precio Venta</th>
+                                <th style="text-align: right; min-width: 200px;">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tabla-productos">
@@ -316,40 +314,6 @@
                             </tr>
                         </thead>
                         <tbody id="tabla-proveedores">
-                            <!-- Dinámico -->
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- INVENTARIO -->
-            <section id="sec-inventario" class="section">
-                <div class="inventory-header-wrapper">
-                    <div>
-                        <h2 class="page-title">Control de Stock y Ajustes</h2>
-                        <p class="page-subtitle">Aumenta o reduce existencias rápidamente por compras, mermas o devoluciones.</p>
-                    </div>
-                    <div class="inventory-filter">
-                        <div class="search-input-wrapper" style="margin-bottom: 0; min-width: 320px;">
-                            <span class="search-icon" data-icon="search"></span>
-                            <input type="text" id="search-inv" placeholder="Filtrar inventario por producto...">
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card-container">
-                    <table class="modern-table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre del Producto</th>
-                                <th>Fecha Vencimiento</th>
-                                <th>Fecha Ingreso</th>
-                                <th>Stock Actual</th>
-                                <th style="text-align: right;">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabla-inventario">
                             <!-- Dinámico -->
                         </tbody>
                     </table>

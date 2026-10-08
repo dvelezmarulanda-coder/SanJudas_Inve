@@ -5,7 +5,6 @@ import Icons from './utils/icons.js';
 import DashboardModule from './modules/dashboard.js';
 import ProductsModule from './modules/products.js';
 import ProvidersModule from './modules/providers.js';
-import InventoryModule from './modules/inventory.js';
 import SalesModule from './modules/sales.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -31,8 +30,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             ProductsModule.render();
         } else if (activeTab === 'proveedores' && table === 'proveedores') {
             ProvidersModule.render();
-        } else if (activeTab === 'inventario' && table === 'productos') {
-            InventoryModule.render();
         } else if (activeTab === 'ventas' && table === 'productos') {
             SalesModule.render();
         }
@@ -86,9 +83,8 @@ function inicializarEnrutamientoTabs() {
 
     const titulos = {
         'dashboard': 'Panel de Control',
-        'productos': 'Catálogo de Productos',
+        'productos': 'Productos e Inventario',
         'proveedores': 'Directorio de Proveedores',
-        'inventario': 'Control de Inventario',
         'ventas': 'Caja Registradora / POS'
     };
 
@@ -124,9 +120,6 @@ function inicializarEnrutamientoTabs() {
                     break;
                 case 'proveedores':
                     ProvidersModule.init();
-                    break;
-                case 'inventario':
-                    InventoryModule.init();
                     break;
                 case 'ventas':
                     SalesModule.init();

@@ -3,7 +3,6 @@ import DB from '../database/db.js';
 import UI from '../utils/ui.js';
 import Icons from '../utils/icons.js';
 import DashboardModule from './dashboard.js';
-import InventoryModule from './inventory.js';
 import ProductsModule from './products.js';
 
 let carrito = [];
@@ -438,7 +437,6 @@ const SalesModule = {
         DashboardModule.renderActivity();
         DashboardModule.renderLowStockAlerts();
         ProductsModule.render();
-        InventoryModule.render();
     },
 
     /**
@@ -809,7 +807,6 @@ const SalesModule = {
         this.renderResumenFinanciero();
         DashboardModule.init();
         ProductsModule.render();
-        InventoryModule.render();
     }
 };
 
