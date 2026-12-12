@@ -72,21 +72,21 @@ const ProvidersModule = {
         filtrados.forEach(p => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td style="font-weight: 600; color: var(--neutral-900); font-size: 14px;">
+                <td style="font-weight: 600; color: var(--neutral-900); font-size: 13px;">
                     ${UI.escapeHtml(p.nombre)}
-                    ${p.opcional ? `<div style="font-size: 12.5px; font-weight: 400; color: var(--neutral-500); margin-top: 4px; font-style: italic; line-height: 1.3;">📝 ${UI.escapeHtml(p.opcional)}</div>` : ''}
+                    ${p.opcional ? `<div style="font-size: 11.5px; font-weight: 400; color: var(--neutral-500); margin-top: 3px; font-style: italic; line-height: 1.3;">📝 ${UI.escapeHtml(p.opcional)}</div>` : ''}
                 </td>
-                <td style="font-size: 14px;">${UI.escapeHtml(p.telefono || '-')}</td>
-                <td style="font-weight: 500; font-size: 14px;">${UI.escapeHtml(p.laboratorio || '-')}</td>
-                <td style="font-size: 14px; font-weight: 500; color: var(--neutral-700);">${UI.escapeHtml(p.banco || '-')}</td>
-                <td style="font-family: monospace; font-size: 14px; font-weight: 600; color: var(--neutral-850);">${UI.escapeHtml(p.cuenta || '-')}</td>
-                <td style="font-size: 14px;"><a href="mailto:${p.correo}" style="color: var(--info-light); text-decoration: none;">${UI.escapeHtml(p.correo || '-')}</a></td>
+                <td style="font-size: 13px;">${UI.escapeHtml(p.telefono || '-')}</td>
+                <td style="font-weight: 500; font-size: 13px;">${UI.escapeHtml(p.laboratorio || '-')}</td>
+                <td style="font-size: 13px; font-weight: 500; color: var(--neutral-700);">${UI.escapeHtml(p.banco || '-')}</td>
+                <td style="font-family: monospace; font-size: 13px; font-weight: 600; color: var(--neutral-850);">${UI.escapeHtml(p.cuenta || '-')}</td>
+                <td style="font-size: 13px;"><a href="mailto:${p.correo}" style="color: var(--info-light); text-decoration: none;">${UI.escapeHtml(p.correo || '-')}</a></td>
                 <td style="text-align: right;">
-                    <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                        <button class="btn btn-blue btn-editar-prov" data-id="${p.id}" style="padding: 6px 10px; min-height: 30px; font-size: 12px;" title="Editar datos">
+                    <div style="display: flex; gap: 5px; justify-content: flex-end;">
+                        <button class="btn btn-blue btn-editar-prov" data-id="${p.id}" style="padding: 5px 9px; min-height: 28px; font-size: 12px;" title="Editar datos">
                             ${Icons.get('edit')} Editar
                         </button>
-                        <button class="btn btn-red btn-eliminar-prov" data-id="${p.id}" style="padding: 6px 10px; min-height: 30px; font-size: 12px;" title="Eliminar proveedor">
+                        <button class="btn btn-red btn-eliminar-prov" data-id="${p.id}" style="padding: 5px 9px; min-height: 28px; font-size: 12px;" title="Eliminar proveedor">
                             ${Icons.get('trash')} Eliminar
                         </button>
                     </div>

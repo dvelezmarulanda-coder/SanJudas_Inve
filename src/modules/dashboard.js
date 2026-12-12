@@ -269,7 +269,7 @@ const DashboardModule = {
         if (!tbody) return;
 
         if (ventasHoy.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--neutral-400); padding: 30px;">
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--neutral-400); padding: 20px;">
                 No se han registrado transacciones el día de hoy.
             </td></tr>`;
             return;
@@ -310,8 +310,8 @@ const DashboardModule = {
 
         if (criticos.length === 0) {
             lowStockList.innerHTML = `
-                <div style="text-align: center; padding: 30px 20px; color: var(--accent-light); background-color: var(--accent-soft); border-radius: var(--radius-sm); border: 1px solid hsl(var(--accent-h), 50%, 88%);">
-                    <p style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">¡Excelente control!</p>
+                <div style="text-align: center; padding: 20px 16px; color: var(--accent-light); background-color: var(--accent-soft); border-radius: var(--radius-sm); border: 1px solid hsl(var(--accent-h), 50%, 88%);">
+                    <p style="font-weight: 700; font-size: 13.5px; margin-bottom: 4px;">¡Excelente control!</p>
                     <p style="font-size: 12px; opacity: 0.85;">Todos los productos tienen existencias suficientes.</p>
                 </div>
             `;
@@ -361,7 +361,7 @@ const DashboardModule = {
         if (!tbody) return;
 
         if (gastosHoy.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--neutral-400); padding: 30px;">
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--neutral-400); padding: 20px;">
                 No se han registrado egresos o gastos el día de hoy.
             </td></tr>`;
             return;
@@ -375,11 +375,11 @@ const DashboardModule = {
                 <td style="font-weight: 500; color: var(--neutral-800); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${UI.escapeHtml(g.concepto)}">
                     ${UI.escapeHtml(g.concepto)}
                 </td>
-                <td><span class="stock-pill pill-orange" style="font-size: 13px; font-weight: 600;">${g.categoria}</span></td>
-                <td><span class="stock-pill" style="background-color: var(--neutral-100); color: var(--neutral-650); font-size: 13px;">${g.metodo}</span></td>
+                <td><span class="stock-pill pill-orange" style="font-size: 12px; font-weight: 600;">${g.categoria}</span></td>
+                <td><span class="stock-pill" style="background-color: var(--neutral-100); color: var(--neutral-650); font-size: 12px;">${g.metodo}</span></td>
                 <td style="font-weight: 700; color: var(--danger-light); text-align: right;">${UI.formatCurrency(g.monto)}</td>
                 <td style="text-align: right;">
-                    <button class="btn-text btn-text-red btn-eliminar-gasto" data-id="${g.id}" style="padding: 4px 8px; font-size: 13px;" title="Eliminar Registro de Gasto">
+                    <button class="btn-text btn-text-red btn-eliminar-gasto" data-id="${g.id}" style="padding: 4px 8px; font-size: 12px;" title="Eliminar Registro de Gasto">
                         🗑️ Eliminar
                     </button>
                 </td>

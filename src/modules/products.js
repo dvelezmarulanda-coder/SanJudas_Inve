@@ -248,12 +248,12 @@ const ProductsModule = {
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><code style="background-color: var(--neutral-100); padding: 4px 8px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 500; border: 1px solid var(--neutral-200);">${UI.escapeHtml(p.codigo)}</code></td>
+                <td><code style="background-color: var(--neutral-100); padding: 3px 6px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; border: 1px solid var(--neutral-200);">${UI.escapeHtml(p.codigo)}</code></td>
                 <td>
-                    <div style="font-weight: 600; color: var(--neutral-900); font-size: 14.5px;">${UI.escapeHtml(p.nombre)}</div>
-                    ${p.infoExtra ? `<div title="${UI.escapeHtml(p.infoExtra)}" style="cursor: help; font-size: 12px; color: var(--neutral-500); margin-top: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📝 ${UI.escapeHtml(p.infoExtra)}</div>` : ''}
+                    <div style="font-weight: 600; color: var(--neutral-900); font-size: 13.5px;">${UI.escapeHtml(p.nombre)}</div>
+                    ${p.infoExtra ? `<div title="${UI.escapeHtml(p.infoExtra)}" style="cursor: help; font-size: 11.5px; color: var(--neutral-500); margin-top: 2px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📝 ${UI.escapeHtml(p.infoExtra)}</div>` : ''}
                 </td>
-                <td><span style="color: var(--neutral-700); font-size: 13.5px;">${UI.escapeHtml(p.laboratorio || '-')}</span></td>
+                <td><span style="color: var(--neutral-700); font-size: 13px;">${UI.escapeHtml(p.laboratorio || '-')}</span></td>
                 <td>${fechaVencimientoHtml}</td>
                 <td style="text-align: center;">
                     <div style="display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
@@ -262,16 +262,16 @@ const ProductsModule = {
                         <button class="btn-stock-quick btn-stock-plus" data-code="${p.codigo}" title="Sumar 1 unidad (+1)">+</button>
                     </div>
                 </td>
-                <td style="font-weight: 700; color: var(--neutral-900); font-size: 14.5px;">${UI.formatCurrency(p.precio)}</td>
+                <td style="font-weight: 700; color: var(--neutral-900); font-size: 13.5px;">${UI.formatCurrency(p.precio)}</td>
                 <td style="text-align: right;">
-                    <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
-                        <button class="btn btn-orange btn-ajuste-stock-modal" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Ajustar existencias (Compras, mermas, auditoría)">
+                    <div style="display: flex; gap: 5px; justify-content: flex-end; align-items: center;">
+                        <button class="btn btn-orange btn-ajuste-stock-modal" data-code="${p.codigo}" style="padding: 5px 9px; min-height: 29px; font-size: 12px;" title="Ajustar existencias (Compras, mermas, auditoría)">
                             ${Icons.get('adjust')} Ajustar
                         </button>
-                        <button class="btn btn-blue btn-editar-prod-form" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Editar producto">
+                        <button class="btn btn-blue btn-editar-prod-form" data-code="${p.codigo}" style="padding: 5px 9px; min-height: 29px; font-size: 12px;" title="Editar producto">
                             ${Icons.get('edit')} Editar
                         </button>
-                        <button class="btn btn-red btn-eliminar-prod" data-code="${p.codigo}" style="padding: 6px 10px; min-height: 32px; font-size: 12px;" title="Eliminar producto">
+                        <button class="btn btn-red btn-eliminar-prod" data-code="${p.codigo}" style="padding: 5px 9px; min-height: 29px; font-size: 12px;" title="Eliminar producto">
                             ${Icons.get('trash')} Eliminar
                         </button>
                     </div>

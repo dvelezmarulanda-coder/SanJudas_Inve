@@ -4,39 +4,39 @@
    1. DASHBOARD (Panel de Inicio Analítico)
    ========================================================================== */
 .dashboard-header {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 .page-title {
     font-family: var(--font-heading);
-    font-size: 22px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--neutral-900);
 }
 
 .page-subtitle {
-    font-size: 15px;
+    font-size: 13px;
     color: var(--neutral-500);
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 /* Grilla de Indicadores (KPIs) */
 .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
 .kpi-card {
     background-color: white;
-    padding: 24px;
+    padding: 14px 16px;
     border-radius: var(--radius-md);
     border: 1px solid var(--neutral-200);
     box-shadow: var(--shadow-sm);
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 14px;
     transition: all var(--transition-fast);
 }
 
@@ -50,15 +50,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 52px;
-    height: 52px;
+    width: 42px;
+    height: 42px;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
 }
 
 .kpi-icon svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     stroke: currentColor;
     fill: none;
 }
@@ -75,23 +75,23 @@
 }
 
 .kpi-info h3 {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--neutral-550);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
 }
 
 .kpi-value {
     font-family: var(--font-heading);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--neutral-900);
     margin: 2px 0;
 }
 
 .kpi-label {
-    font-size: 14px;
+    font-size: 12px;
     color: var(--neutral-500);
 }
 
@@ -99,7 +99,7 @@
 .dashboard-details {
     display: grid;
     grid-template-columns: 1.6fr 1fr;
-    gap: 24px;
+    gap: 16px;
 }
 
 .detail-card {
@@ -107,21 +107,21 @@
     border-radius: var(--radius-md);
     border: 1px solid var(--neutral-200);
     box-shadow: var(--shadow-sm);
-    padding: 24px;
+    padding: 16px 18px;
 }
 
 .detail-card h3 {
     font-family: var(--font-heading);
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--neutral-900);
-    margin-bottom: 18px;
+    margin-bottom: 12px;
     border-bottom: 1.5px solid var(--neutral-100);
-    padding-bottom: 10px;
+    padding-bottom: 8px;
 }
 
 .recent-sales-container {
-    max-height: 350px;
+    max-height: 280px;
     overflow-y: auto;
 }
 
@@ -129,8 +129,8 @@
 .low-stock-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-height: 350px;
+    gap: 8px;
+    max-height: 280px;
     overflow-y: auto;
 }
 
@@ -138,7 +138,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding: 9px 12px;
     background-color: var(--danger-soft);
     border-radius: var(--radius-sm);
     border: 1px solid hsl(var(--danger-h), 80%, 93%);
@@ -150,12 +150,12 @@
 }
 
 .low-stock-item-info strong {
-    font-size: 15px;
+    font-size: 13.5px;
     color: var(--neutral-900);
 }
 
 .low-stock-item-info span {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--neutral-550);
     margin-top: 2px;
 }
@@ -163,9 +163,9 @@
 .low-stock-badge {
     background-color: var(--danger-light);
     color: white;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: var(--radius-round);
 }
 
@@ -182,13 +182,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 .search-filter-bar {
     display: flex;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 14px;
     align-items: center;
     width: 100%;
 }
@@ -200,8 +200,8 @@
 
 .search-input-wrapper input {
     width: 100%;
-    padding: 11px 14px 11px 44px;
-    font-size: 14px;
+    padding: 8px 12px 8px 36px;
+    font-size: 13.5px;
     border: 1.5px solid var(--neutral-300);
     border-radius: var(--radius-sm);
     transition: all var(--transition-fast);
@@ -215,7 +215,7 @@
 
 .search-icon {
     position: absolute;
-    left: 14px;
+    left: 11px;
     top: 50%;
     transform: translateY(-50%);
     display: flex;
@@ -224,23 +224,23 @@
 }
 
 .search-icon svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     stroke: currentColor;
     fill: none;
 }
 
 .filter-wrapper {
     display: flex;
-    gap: 12px;
+    gap: 10px;
 }
 
 .filter-wrapper select {
-    padding: 10px 14px;
+    padding: 8px 12px;
     border: 1.5px solid var(--neutral-300);
     border-radius: var(--radius-sm);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 13.5px;
     background-color: white;
 }
 
@@ -251,8 +251,8 @@
 
 /* Badges para el Stock en la tabla de productos */
 .stock-pill {
-    padding: 4px 10px;
-    font-size: 13px;
+    padding: 3px 8px;
+    font-size: 12px;
     font-weight: 600;
     border-radius: var(--radius-round);
     display: inline-block;
@@ -276,13 +276,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--neutral-300);
     background-color: white;
     color: var(--neutral-700);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -325,18 +325,18 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
 
 .inventory-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
 }
 
 .inv-card {
     background-color: white;
-    padding: 24px;
+    padding: 16px;
     border-radius: var(--radius-md);
     border: 1px solid var(--neutral-200);
     box-shadow: var(--shadow-sm);
@@ -358,7 +358,7 @@
 
 .inv-card h3 {
     font-family: var(--font-heading);
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--neutral-900);
     margin-bottom: 6px;
@@ -371,39 +371,39 @@
     background-color: var(--neutral-100);
     padding: 2px 6px;
     border-radius: var(--radius-sm);
-    font-size: 13px;
+    font-size: 12px;
     color: var(--neutral-550);
     font-family: monospace;
     align-self: flex-start;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .inv-card .price-label {
-    font-size: 15px;
+    font-size: 13.5px;
     color: var(--neutral-650);
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .stock-control {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    margin: auto 0 20px;
+    gap: 12px;
+    margin: auto 0 14px;
 }
 
 .stock-val {
     font-family: var(--font-heading);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 800;
-    min-width: 50px;
+    min-width: 44px;
     text-align: center;
     color: var(--neutral-900);
 }
 
 .stock-control .btn {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     border-radius: var(--radius-round);
 }
@@ -425,8 +425,8 @@
    ========================================================================== */
 .pos-layout {
     display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 24px;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
     align-items: start;
 }
 
@@ -438,7 +438,7 @@
 
 .pos-box {
     background-color: white;
-    padding: 24px;
+    padding: 16px;
     border-radius: var(--radius-md);
     border: 1px solid var(--neutral-200);
     box-shadow: var(--shadow-sm);
@@ -447,32 +447,32 @@
 .pos-box-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 14px;
     border-bottom: 1.5px solid var(--neutral-100);
-    padding-bottom: 10px;
+    padding-bottom: 8px;
 }
 
 .pos-box-header svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     stroke: currentColor;
     fill: none;
 }
 
 .pos-box-header h3 {
     font-family: var(--font-heading);
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--neutral-900);
 }
 
 /* Dropdown de Búsqueda Predictiva */
 .dropdown-results {
-    max-height: 220px;
+    max-height: 200px;
     overflow-y: auto;
     border: 1px solid var(--neutral-200);
-    margin-top: 6px;
+    margin-top: 4px;
     border-radius: var(--radius-sm);
     background-color: white;
     box-shadow: var(--shadow-lg);
@@ -482,7 +482,7 @@
 }
 
 .dropdown-item {
-    padding: 12px 14px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--neutral-100);
     cursor: pointer;
     transition: background-color var(--transition-fast);
@@ -501,15 +501,15 @@
     justify-content: space-between;
     font-weight: 600;
     color: var(--neutral-900);
-    font-size: 13.5px;
+    font-size: 13px;
 }
 
 .dropdown-item .item-desc {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--neutral-500);
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 .dropdown-results-container {
@@ -520,34 +520,34 @@
 .cart-box {
     display: flex;
     flex-direction: column;
-    max-height: 720px;
+    max-height: 620px;
 }
 
 .cart-table-container {
     flex: 1;
     overflow-y: auto;
-    min-height: 250px;
-    max-height: 420px;
+    min-height: 200px;
+    max-height: 360px;
     border: 1px solid var(--neutral-200);
     border-radius: var(--radius-sm);
-    margin-bottom: 20px;
+    margin-bottom: 14px;
 }
 
 .cart-table-container th {
-    font-size: 15px !important;
+    font-size: 12px !important;
 }
 
 .cart-table-container td {
-    font-size: 20px !important;
-    padding: 14px 16px !important;
+    font-size: 13.5px !important;
+    padding: 8px 12px !important;
 }
 
 .cart-table-container td span {
-    font-size: 20px !important;
+    font-size: 13.5px !important;
 }
 
 .cart-table-container td button {
-    font-size: 18px !important;
+    font-size: 14px !important;
 }
 
 /* Totalizador */
@@ -555,15 +555,15 @@
     background-color: var(--accent-soft);
     border: 1.5px dashed hsl(var(--accent-h), 50%, 80%);
     border-radius: var(--radius-md);
-    padding: 10px 16px;
+    padding: 8px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .total-label {
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--accent-light);
     text-transform: uppercase;
@@ -572,28 +572,28 @@
 
 .total-amount {
     font-family: var(--font-heading);
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 800;
     color: var(--accent-light);
 }
 
 /* Selector Interactivo de Método de Pago (Efectivo / Transferencia) */
 .metodo-pago-group {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .metodo-pago-label {
     display: block;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--neutral-700);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
 }
 
 .metodo-pago-toggle {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
     background-color: var(--neutral-100);
     padding: 3px;
     border-radius: var(--radius-md);
@@ -604,9 +604,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 7px 12px;
-    font-size: 13.5px;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
     font-weight: 600;
     font-family: var(--font-body);
     border: 1.5px solid transparent;
@@ -796,16 +796,16 @@
 /* Modal Ajuste Product Info */
 .ajuste-product-info {
     background-color: var(--neutral-50);
-    padding: 16px;
+    padding: 12px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--neutral-200);
-    margin-bottom: 20px;
+    margin-bottom: 14px;
     text-align: center;
 }
 
 .ajuste-prod-title {
     font-weight: 700;
-    font-size: 16px;
+    font-size: 14.5px;
     color: var(--neutral-900);
 }
 
@@ -813,29 +813,29 @@
     display: inline-block;
     background-color: var(--neutral-200);
     color: var(--neutral-650);
-    padding: 4px 12px;
+    padding: 3px 10px;
     border-radius: var(--radius-round);
     font-size: 12px;
-    margin-top: 8px;
+    margin-top: 6px;
 }
 
 /* Venta Rápida */
 .venta-rapida-info-box {
     background-color: var(--secondary-soft);
     border: 1px solid hsl(var(--secondary-h), 80%, 90%);
-    padding: 16px;
+    padding: 12px;
     border-radius: var(--radius-sm);
-    margin-bottom: 18px;
+    margin-bottom: 14px;
 }
 
 .venta-rapida-info-box h3 {
-    font-size: 18px;
+    font-size: 15.5px;
     color: hsl(var(--secondary-h), 95%, 35%);
     font-weight: 700;
 }
 
 .vr-sec-info {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--neutral-550);
     margin-top: 2px;
 }
@@ -843,8 +843,8 @@
 .vr-stats {
     display: flex;
     justify-content: space-between;
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px dashed hsl(var(--secondary-h), 50%, 80%);
 }
 
@@ -854,21 +854,21 @@
 }
 
 .vr-stat-item span {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--neutral-550);
 }
 
 .vr-stat-item strong {
-    font-size: 16px;
+    font-size: 14.5px;
     color: var(--neutral-900);
 }
 
 .vr-stat-item .badge {
     background-color: var(--secondary-light);
     color: white;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: var(--radius-round);
     align-self: flex-start;
     margin-top: 2px;
@@ -876,28 +876,28 @@
 
 .quantity-selector-container {
     text-align: center;
-    margin: 20px 0;
+    margin: 14px 0;
 }
 
 .quantity-selector-container label {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--neutral-650);
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .cantidad-control {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     justify-content: center;
 }
 
 .cantidad-control .btn-cant {
-    width: 48px;
-    height: 48px;
-    font-size: 20px;
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
     border: none;
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -928,9 +928,9 @@
 
 .cantidad-num {
     font-family: var(--font-heading);
-    font-size: 36px;
+    font-size: 28px;
     font-weight: 800;
-    min-width: 60px;
+    min-width: 48px;
     text-align: center;
     color: var(--neutral-900);
 }
@@ -939,15 +939,15 @@
     background-color: var(--secondary-soft);
     border: 1.5px dashed hsl(var(--secondary-h), 50%, 80%);
     border-radius: var(--radius-md);
-    padding: 14px 18px;
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 }
 
 .venta-subtotal-card span {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: hsl(var(--secondary-h), 95%, 35%);
     text-transform: uppercase;
@@ -955,7 +955,7 @@
 
 .venta-subtotal-card strong {
     font-family: var(--font-heading);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 800;
 }
 
@@ -988,10 +988,10 @@
 .bar-chart-vertical {
     display: flex;
     align-items: flex-end;
-    gap: 20px;
+    gap: 16px;
     width: 100%;
-    height: 200px;
-    padding-top: 10px;
+    height: 170px;
+    padding-top: 8px;
 }
 
 .chart-y-axis {
@@ -1004,7 +1004,7 @@
     text-align: right;
     padding-right: 10px;
     border-right: 1px solid var(--neutral-200);
-    min-width: 65px;
+    min-width: 60px;
 }
 
 .bars-container {
@@ -1020,14 +1020,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 90px;
+    width: 80px;
     height: 100%;
     justify-content: flex-end;
     position: relative;
 }
 
 .bar {
-    width: 44px;
+    width: 36px;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     position: relative;
     transition: height 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -1098,7 +1098,7 @@
 .horizontal-bars-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
     width: 100%;
 }
 
@@ -1193,7 +1193,7 @@
     }
     
     body.tab-ventas-active .container {
-        padding: 16px 24px;
+        padding: 14px 20px;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -1213,8 +1213,8 @@
     body.tab-ventas-active .pos-layout {
         flex: 1;
         display: grid;
-        grid-template-columns: 380px 1fr;
-        gap: 16px;
+        grid-template-columns: 330px 1fr;
+        gap: 14px;
         overflow: hidden;
         height: 100%;
         align-items: stretch;
@@ -1225,11 +1225,11 @@
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 12px;
     }
     
     body.tab-ventas-active .pos-box {
-        padding: 16px 20px;
+        padding: 14px 16px;
     }
     
     body.tab-ventas-active .pos-left-col .pos-box:last-child {
@@ -1259,38 +1259,38 @@
         overflow-y: auto;
         min-height: 100px;
         max-height: none;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
     }
     
     body.tab-ventas-active .total-display {
-        margin-bottom: 12px;
-        padding: 10px 16px;
+        margin-bottom: 10px;
+        padding: 8px 14px;
     }
     
     body.tab-ventas-active .total-amount {
-        font-size: 28px;
+        font-size: 22px;
     }
     
     body.tab-ventas-active .cart-box .input-group {
-        margin-bottom: 12px;
+        margin-bottom: 10px;
     }
     
     body.tab-ventas-active .cart-box .btn-large {
-        padding: 10px 20px;
-        font-size: 15px;
-        min-height: 42px;
+        padding: 9px 16px;
+        font-size: 14px;
+        min-height: 38px;
     }
     
     body.tab-ventas-active .cart-table-container td {
-        font-size: 16px !important;
-        padding: 8px 12px !important;
+        font-size: 13.5px !important;
+        padding: 6px 10px !important;
     }
     
     body.tab-ventas-active .cart-table-container td span {
-        font-size: 16px !important;
+        font-size: 13.5px !important;
     }
     
     body.tab-ventas-active .cart-table-container td button {
-        font-size: 16px !important;
+        font-size: 14px !important;
     }
 }

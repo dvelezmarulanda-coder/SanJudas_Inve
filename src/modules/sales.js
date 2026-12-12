@@ -270,7 +270,7 @@ const SalesModule = {
         if (!tbody) return;
 
         if (carrito.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--neutral-400); padding: 40px;">
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--neutral-400); padding: 24px;">
                 Caja lista. Escanee códigos de barras o busque productos arriba.
             </td></tr>`;
             if (totalEl) totalEl.textContent = '0.00';
@@ -284,17 +284,17 @@ const SalesModule = {
             total += item.subtotal;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td style="font-weight: 600; color: var(--neutral-900); font-size: 20px;">${UI.escapeHtml(item.nombre)}</td>
+                <td style="font-weight: 600; color: var(--neutral-900); font-size: 13.5px;">${UI.escapeHtml(item.nombre)}</td>
                 <td style="text-align: center;">
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <button class="btn btn-gray btn-cant-change" data-idx="${index}" data-dir="-1" style="width: 36px; height: 36px; min-height: auto; padding: 0; font-size: 20px; font-weight: bold;">-</button>
-                        <span style="font-weight: 700; width: 28px; text-align: center; font-size: 20px;">${item.cantidad}</span>
-                        <button class="btn btn-gray btn-cant-change" data-idx="${index}" data-dir="1" style="width: 36px; height: 36px; min-height: auto; padding: 0; font-size: 20px; font-weight: bold;">+</button>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <button class="btn btn-gray btn-cant-change" data-idx="${index}" data-dir="-1" style="width: 28px; height: 28px; min-height: auto; padding: 0; font-size: 14px; font-weight: bold;">-</button>
+                        <span style="font-weight: 700; width: 24px; text-align: center; font-size: 13.5px;">${item.cantidad}</span>
+                        <button class="btn btn-gray btn-cant-change" data-idx="${index}" data-dir="1" style="width: 28px; height: 28px; min-height: auto; padding: 0; font-size: 14px; font-weight: bold;">+</button>
                     </div>
                 </td>
-                <td style="font-weight: 700; text-align: right; font-size: 20px;">${UI.formatCurrency(item.subtotal)}</td>
+                <td style="font-weight: 700; text-align: right; font-size: 13.5px;">${UI.formatCurrency(item.subtotal)}</td>
                 <td style="text-align: center;">
-                    <button class="btn-text btn-text-red btn-eliminar-cart" data-idx="${index}" style="padding: 6px;" title="Eliminar ítem">
+                    <button class="btn-text btn-text-red btn-eliminar-cart" data-idx="${index}" style="padding: 4px;" title="Eliminar ítem">
                         ${Icons.get('trash')}
                     </button>
                 </td>
@@ -658,9 +658,9 @@ const SalesModule = {
                         </tbody>
                     </table>
                 </div>
-                <div class="total-display" style="margin-top: 15px; margin-bottom: 0; padding: 12px 16px;">
+                <div class="total-display" style="margin-top: 12px; margin-bottom: 0; padding: 10px 14px;">
                     <span class="total-label" style="font-size: 11px;">Total Venta:</span>
-                    <span class="total-amount" style="font-size: 24px;">${UI.formatCurrency(v.total)}</span>
+                    <span class="total-amount" style="font-size: 20px;">${UI.formatCurrency(v.total)}</span>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
                     <div style="background: hsl(25, 90%, 96%); border-radius: var(--radius-sm); padding: 8px 12px; border: 1px solid hsl(25, 60%, 88%);">

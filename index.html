@@ -180,9 +180,9 @@
                     </div>
                 </div>
 
-                <div class="detail-card" style="margin-top: 24px;">
+                <div class="detail-card" style="margin-top: 16px;">
                     <h3>Gastos Recientes de Hoy</h3>
-                    <div class="recent-sales-container" style="max-height: 250px;">
+                    <div class="recent-sales-container" style="max-height: 220px;">
                         <table class="modern-table">
                             <thead>
                                 <tr>
@@ -202,20 +202,20 @@
                 </div>
 
                 <!-- Gráficos de Analíticas y Reportes de Ventas -->
-                <div class="dashboard-analytics-grid" style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px;">
+                <div class="dashboard-analytics-grid" style="margin-top: 16px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px;">
                     <!-- Comparativa Mensual -->
                     <div class="detail-card" style="display: flex; flex-direction: column;">
                         <h3>Comparativa de Ventas Mensual</h3>
-                        <p style="font-size: 13.5px; color: var(--neutral-500); margin-bottom: 20px;">Ventas totales facturadas en el mes actual contra el mes anterior.</p>
-                        <div id="chart-mensual-container" style="flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 240px;">
+                        <p style="font-size: 12.5px; color: var(--neutral-500); margin-bottom: 14px;">Ventas totales facturadas en el mes actual contra el mes anterior.</p>
+                        <div id="chart-mensual-container" style="flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 190px;">
                             <!-- Inyectado dinámicamente por JS -->
                         </div>
                     </div>
                     <!-- Productos Más Vendidos -->
                     <div class="detail-card" style="display: flex; flex-direction: column;">
                         <h3>Top 5 Productos Más Vendidos</h3>
-                        <p style="font-size: 13.5px; color: var(--neutral-500); margin-bottom: 20px;">Los 5 productos con mayor número de unidades vendidas.</p>
-                        <div id="chart-productos-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 240px;">
+                        <p style="font-size: 12.5px; color: var(--neutral-500); margin-bottom: 14px;">Los 5 productos con mayor número de unidades vendidas.</p>
+                        <div id="chart-productos-container" style="flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 190px;">
                             <!-- Inyectado dinámicamente por JS -->
                         </div>
                     </div>
@@ -503,7 +503,7 @@
                 <div class="input-row">
                     <div class="input-group flex-1" style="margin-bottom: 0;">
                         <label for="prod-info-extra">📝 Información Extra / Notas</label>
-                        <textarea id="prod-info-extra" placeholder="Ej. Uso recomendado, indicaciones especiales, observaciones..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 11px 14px; font-size: 14px; resize: vertical;"></textarea>
+                        <textarea id="prod-info-extra" placeholder="Ej. Uso recomendado, indicaciones especiales, observaciones..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 8px 11px; font-size: 13.5px; resize: vertical;"></textarea>
                     </div>
                 </div>
             </div>
@@ -543,7 +543,7 @@
                 
                 <div class="input-group">
                     <label for="restock-cantidad">Cantidad a Surtir *</label>
-                    <input type="number" id="restock-cantidad" min="1" placeholder="Ej. 12" style="font-size: 18px; font-weight: 700; text-align: center;">
+                    <input type="number" id="restock-cantidad" min="1" placeholder="Ej. 12" style="font-size: 16px; font-weight: 700; text-align: center;">
                 </div>
             </div>
             <div class="modal-footer">
@@ -593,7 +593,7 @@
                 <div class="input-row">
                     <div class="input-group flex-1" style="margin-bottom: 0;">
                         <label for="prov-opcional">Información Opcional / Notas Especiales</label>
-                        <textarea id="prov-opcional" placeholder="Ej. Horario de atención, días de visita de vendedores, notas adicionales sobre despacho..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 11px 14px; font-size: 14px; resize: vertical;"></textarea>
+                        <textarea id="prov-opcional" placeholder="Ej. Horario de atención, días de visita de vendedores, notas adicionales sobre despacho..." rows="2" style="width: 100%; font-family: var(--font-body); border-radius: var(--radius-sm); border: 1.5px solid var(--neutral-300); padding: 8px 11px; font-size: 13.5px; resize: vertical;"></textarea>
                     </div>
                 </div>
             </div>
@@ -621,7 +621,7 @@
                 </div>
                 <div class="input-group">
                     <label for="ajuste-cant">Cantidad a Modificar *</label>
-                    <input type="number" id="ajuste-cant" placeholder="Ej. 10 o -5" style="font-size: 20px; font-weight: 700; text-align: center;">
+                    <input type="number" id="ajuste-cant" placeholder="Ej. 10 o -5" style="font-size: 16px; font-weight: 700; text-align: center;">
                     <p class="input-help">Ingresa números positivos para sumar al stock y negativos (-) para restar.</p>
                 </div>
                 <div class="input-group">
@@ -804,7 +804,7 @@
                 </div>
                 <div class="input-group">
                     <label for="gasto-monto" style="font-weight: 700; color: var(--danger-light);">💰 Monto del Gasto ($) *</label>
-                    <input type="number" id="gasto-monto" min="1" step="0.01" placeholder="0.00" style="font-size: 20px; font-weight: 700; text-align: center;">
+                    <input type="number" id="gasto-monto" min="1" step="0.01" placeholder="0.00" style="font-size: 16px; font-weight: 700; text-align: center;">
                 </div>
                 <div class="input-group">
                     <label for="gasto-metodo">Método de Pago:</label>
